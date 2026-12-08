@@ -1,12 +1,13 @@
 "use client"
 
-import { useEffect, useState, useCallback, useRef, Suspense } from "react"
+import { useEffect, useState, useMemo, useCallback, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import MapContainer from "@/components/map/MapContainer"
 import { BUSINESS_CATEGORIES } from "@/lib/maplibre"
 import BusinessCard from "@/components/map/BusinessCard"
 import { Business } from "@/types/business"
 import LocalityFilter from "@/components/search/LocalityFilter"
+import { directoryListing, matchesDirectory, updateDirectoryUrl, type DirectoryListing } from "@/lib/directory"
 import DirectoryGrid from "@/components/directory/DirectoryGrid"
 
 const KATRAJ_CENTER = [73.8456, 18.4593] as [number, number]
@@ -25,23 +26,21 @@ const CATEGORY_EMOJIS: Record<string, string> = {
 
 function MapPage() {
   const searchParams = useSearchParams()
-  const [viewMode, setViewMode] = useState<"map" | "grid">(
-    searchParams.get("view") === "grid" ? "grid" : "map"
-  )
+  const viewMode = searchParams.get("view") === "grid" ? "grid" : "map"
+  const setViewMode = (view: string) => updateDirectoryUrl({ view, lat: null, lng: null, focus: null })
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null)
-  const [activeCategory, setActiveCategory] = useState<string>("all")
-  const [activeLocality, setActiveLocality] = useState<string | null>(null)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [searchResults, setSearchResults] = useState<Business[]>([])
-  const [isSearching, setIsSearching] = useState(false)
+  const activeCategory = searchParams.get("category") || "all"
+  const activeLocality = searchParams.get("locality")
+  const searchQuery = searchParams.get("search") ?? searchParams.get("q") ?? ""
+  const setActiveCategory = (category: string) => updateDirectoryUrl({ category })
+  const setActiveLocality = (locality: string | null) => updateDirectoryUrl({ locality })
+  const setSearchQuery = (search: string) => updateDirectoryUrl({ search })
   const [showSearchResults, setShowSearchResults] = useState(false)
   const [showMobileCategories, setShowMobileCategories] = useState(false)
   const [allBusinesses, setAllBusinesses] = useState<Business[]>([])
-  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => {
-    setViewMode(searchParams.get("view") === "grid" ? "grid" : "map")
-  }, [searchParams])
+  const listings = useMemo(() => allBusinesses.map(directoryListing), [allBusinesses])
+  const mapBusinesses = useMemo(() => allBusinesses.filter(b => matchesDirectory(b, searchQuery, activeCategory, activeLocality || "all")), [allBusinesses, searchQuery, activeCategory, activeLocality])
 
   useEffect(() => {
     fetch("/api/businesses/all")
@@ -52,11 +51,10 @@ function MapPage() {
       .catch((err) => console.error("Failed to load directory businesses:", err))
   }, [])
 
+  const lat = searchParams.get("lat")
+  const lng = searchParams.get("lng")
   useEffect(() => {
-    const lat = searchParams.get("lat")
-    const lng = searchParams.get("lng")
     if (lat && lng && typeof window !== "undefined") {
-      setViewMode("map")
       const timer = setTimeout(() => {
         const map = (window as any).__katrajpuneMap
         if (map?.flyTo) {
@@ -65,7 +63,7 @@ function MapPage() {
       }, 1200)
       return () => clearTimeout(timer)
     }
-  }, [searchParams])
+  }, [lat, lng])
 
   const handleMarkerClick = useCallback((business: Business) => {
     setSelectedBusiness(business)
@@ -85,7 +83,6 @@ function MapPage() {
     }
     setActiveLocality(null)
     setSearchQuery("")
-    setSearchResults([])
     setShowSearchResults(false)
     setSelectedBusiness(null)
   }, [])
@@ -104,58 +101,12 @@ function MapPage() {
     )
   }, [])
 
-  useEffect(() => {
-    if (searchTimer.current) clearTimeout(searchTimer.current)
-
-    if (!searchQuery.trim()) {
-      setSearchResults([])
-      setIsSearching(false)
-      setShowSearchResults(false)
-      return
-    }
-
-    setIsSearching(true)
-    searchTimer.current = setTimeout(async () => {
-      try {
-        const params = new URLSearchParams({ q: searchQuery, limit: "20" })
-        if (activeCategory && activeCategory !== "all") params.set("category", activeCategory)
-        if (activeLocality) params.set("locality", activeLocality)
-
-        const res = await fetch(`/api/businesses/search?${params}`)
-        const data = await res.json()
-        setSearchResults(Array.isArray(data) ? data : [])
-        setShowSearchResults(Array.isArray(data))
-      } catch (err) {
-        console.error("Search failed:", err)
-        setSearchResults([])
-        setShowSearchResults(false)
-      } finally {
-        setIsSearching(false)
-      }
-    }, 300)
-
-    return () => {
-      if (searchTimer.current) clearTimeout(searchTimer.current)
-    }
-  }, [searchQuery, activeCategory, activeLocality])
-
-  const handleSearchResultClick = useCallback((business: Business) => {
-    setSelectedBusiness(business)
-    setShowSearchResults(false)
-    setSearchQuery("")
-    setSearchResults([])
-    if (typeof window !== "undefined" && (window as any).__katrajpuneMap?.flyToBusiness) {
-      ;(window as any).__katrajpuneMap.flyToBusiness(business)
-    }
-  }, [])
+  const searchResults = mapBusinesses.slice(0, 20)
+  const handleSearchResultClick = handleMarkerClick
 
   const handleLocalityChange = useCallback((locality: string | null) => {
     setActiveLocality(locality)
-    if (locality) {
-      setShowSearchResults(false)
-      setSearchQuery("")
-      setSearchResults([])
-    }
+    setShowSearchResults(false)
   }, [])
 
   const handleCategorySelect = useCallback((cat: string) => {
@@ -163,13 +114,12 @@ function MapPage() {
     setShowMobileCategories(false)
   }, [])
 
-  const handleViewOnMapFromGrid = useCallback(
-    (business: Business) => {
-      setViewMode("map")
-      handleMarkerClick(business)
-    },
-    [handleMarkerClick]
-  )
+  const handleViewOnMapFromGrid = (listing: DirectoryListing) => {
+    const business = allBusinesses.find(b => b.slug === listing.slug)
+    if (!business) return
+    setViewMode("map")
+    handleMarkerClick(business)
+  }
 
   return (
     <div
@@ -187,7 +137,7 @@ function MapPage() {
         <MapContainer
           initialCenter={KATRAJ_CENTER}
           initialZoom={13}
-          activeCategory={activeCategory === "all" ? null : activeCategory}
+          businesses={mapBusinesses}
           onMarkerClick={handleMarkerClick}
         />
       </div>
@@ -215,9 +165,7 @@ function MapPage() {
             </div>
           </div>
           <DirectoryGrid
-            businesses={allBusinesses}
-            initialCategory={activeCategory}
-            initialLocality={activeLocality}
+            businesses={listings}
             onViewOnMap={handleViewOnMapFromGrid}
           />
         </div>
@@ -288,18 +236,13 @@ function MapPage() {
                 <input
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => { setSearchQuery(e.target.value); setShowSearchResults(!!e.target.value.trim()) }}
                   aria-label="Search businesses on the map"
                   placeholder="Search businesses in Katraj..."
                   className="w-full pl-9 pr-10 py-2.5 rounded-full bg-white/95 backdrop-blur-md border border-black/5 text-navy text-sm placeholder-navy/40 focus:outline-none focus:ring-2 shadow-md transition-all"
                   style={{ "--tw-ring-color": "#10243A" } as any}
                 />
-                {isSearching && (
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-navy/40 animate-spin">
-                    ⟳
-                  </span>
-                )}
-                {searchQuery && !isSearching && (
+                {searchQuery && (
                   <button
                     aria-label="Clear map search"
                     onClick={() => {
@@ -351,12 +294,12 @@ function MapPage() {
         {/* Search results dropdown */}
         {viewMode === "map" && showSearchResults && (
           <div
-            className="absolute top-28 left-3 z-50 map-search-results max-w-md bg-white rounded-2xl shadow-2xl border border-black/5 overflow-hidden"
+            className="pointer-events-auto absolute top-28 left-3 z-50 map-search-results max-w-md bg-white rounded-2xl shadow-2xl border border-black/5 overflow-hidden"
             style={{ maxHeight: "60vh" }}
           >
             <div className="px-4 py-3 border-b border-navy/5 bg-gray-50 flex items-center justify-between">
               <span className="text-xs font-bold text-navy/50 uppercase tracking-wider">
-                {searchResults.length} result{searchResults.length !== 1 ? "s" : ""}
+                {searchResults.length} of {mapBusinesses.length} results
               </span>
               <button
                 onClick={() => setShowSearchResults(false)}

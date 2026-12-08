@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { getAllApprovedBusinesses } from "@/lib/data/businesses"
+import { directoryListing } from "@/lib/directory"
 import DirectoryGrid from "@/components/directory/DirectoryGrid"
 
 export const dynamic = "force-dynamic"
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: { title: "Katraj Business Directory", url: "/directory" },
 }
 
-export default async function DirectoryPage({ searchParams }: { searchParams: { search?: string; q?: string } }) {
+export default async function DirectoryPage() {
   const businesses = await getAllApprovedBusinesses()
 
   return (
@@ -30,7 +31,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: { 
           </div>
         </div>
       </header>
-      <DirectoryGrid businesses={businesses} initialQuery={searchParams.search || searchParams.q || ""} />
+      <DirectoryGrid businesses={businesses.map(directoryListing)} />
     </main>
   )
 }

@@ -13,7 +13,7 @@ export default function BrandLogo() {
           Katraj<span className="text-orange">Pune</span><span className="text-xs font-bold text-gray-400">.com</span>
         </span>
         <small className="text-[8.5px] font-black tracking-widest text-gray-400 uppercase mt-1">
-          Verified Business Directory
+          Local Business Directory
         </small>
       </span>
     </span>

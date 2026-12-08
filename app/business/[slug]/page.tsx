@@ -3,7 +3,9 @@ import { getBusinessBySlug, getAllApprovedBusinesses } from "@/lib/data/business
 import { Business } from "@/types/business"
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { getMarkerEmoji } from "@/lib/markers"
+import ListingPhoto from "@/components/directory/ListingPhoto"
+import { directoryFilters, directoryListing, mapQuery } from "@/lib/directory"
+import { reviewedListings } from "@/lib/data/reviewed"
 
 export const dynamic = "force-dynamic"
 
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
   return {
     title,
-    robots: { index: false, follow: true },
+    robots: { index: !!reviewedListings[business.slug], follow: true },
     description,
     openGraph: {
       title,
@@ -43,16 +45,16 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     other: {
       "geo.region": "IN-MH",
       "geo.placename": `${business.locality || "Katraj"}, Pune, Maharashtra, India`,
-      "geo.position": `${business.latitude};${business.longitude}`,
-      ICBM: `${business.latitude}, ${business.longitude}`,
+
     },
   }
 }
 
 export default async function BusinessProfilePage({
-  params,
+  params, searchParams,
 }: {
   params: { slug: string }
+  searchParams: Record<string, string | string[] | undefined>
 }) {
   const business = await getBusinessBySlug(params.slug)
 
@@ -61,15 +63,16 @@ export default async function BusinessProfilePage({
   }
 
   const categoryLabel = business.category.replace(/_/g, " ")
-  const categoryColor = getCategoryColor(business.category)
+  const review = reviewedListings[business.slug]
+  const place = mapQuery(business)
+  const filterSuffix = directoryFilters({ get: key => typeof searchParams[key] === "string" ? searchParams[key] as string : null })
   const openingHours = (business.opening_hours as Record<string, string> | null) || {}
   const currentDay = new Date()
     .toLocaleDateString("en-US", { weekday: "short", timeZone: "Asia/Kolkata" })
     .toLowerCase() as string
-  const isOpenToday = !!openingHours[currentDay] && openingHours[currentDay] !== "closed"
 
-  const heroImage =
-    business.photos && business.photos.length > 0 ? business.photos[0] : business.logo_url || null
+
+  const heroImage = directoryListing(business).photo
   const schemaType = getSchemaType(business.category)
   const whatsappUrl = business.whatsapp
     ? `https://wa.me/${business.whatsapp.replace(/[^0-9]/g, "")}`
@@ -100,18 +103,18 @@ export default async function BusinessProfilePage({
         mainEntityOfPage: `https://katrajpune.com/business/${business.slug}`,
         address: {
           "@type": "PostalAddress",
-          streetAddress: business.address || "Katraj",
+          streetAddress: business.address || undefined,
           addressLocality: business.locality || "Katraj",
           addressRegion: "Maharashtra",
-          postalCode: business.address?.match(/\b4\d{5}\b/)?.[0] || "411046",
+          postalCode: business.address?.match(/\b4\d{5}\b/)?.[0] || undefined,
           addressCountry: "IN",
         },
-        geo: {
+        geo: business.location_verified ? {
           "@type": "GeoCoordinates",
           latitude: business.latitude,
           longitude: business.longitude,
-        },
-        hasMap: `https://www.google.com/maps/search/?api=1&query=${business.latitude},${business.longitude}`,
+        } : undefined,
+        hasMap: `https://www.google.com/maps/search/?api=1&query=${place}`,
         areaServed: [
           {
             "@type": "AdministrativeArea",
@@ -164,43 +167,12 @@ export default async function BusinessProfilePage({
         dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdGraph) }}
       />
 
-      {/* Header / hero */}
-      {(() => {
-        const heroImage = business.logo_url || (business.photos && business.photos.length > 0 ? business.photos[0] : null)
-        return (
-          <header className="relative h-64 overflow-hidden">
-            {heroImage ? (
-              <img
-                src={heroImage}
-                alt={business.name}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-navy to-blue flex items-center justify-center">
-                <span className="text-6xl">{getMarkerEmoji(business.category)}</span>
-              </div>
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-            <div className="absolute bottom-6 left-6 right-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 backdrop-blur text-sm font-bold uppercase tracking-wider" style={{ backgroundColor: categoryColor + "20", color: categoryColor }}>
-                {categoryLabel}
-              </div>
-            </div>
-          </header>
-        )
-      })()}
-
       <div className="max-w-4xl mx-auto pt-6 pb-12 px-4 sm:px-6 lg:px-8">
-        <section className="bg-white border rounded-xl p-4 mb-6 text-sm">
-          <h2 className="font-bold">Find {business.name} in {business.locality || "Katraj"}</h2>
-          <p>{business.name} is listed under {categoryLabel} in {business.locality || "Katraj"}, Pune. {business.address ? `Address: ${business.address}.` : "Contact the business to confirm its address."} Confirm current opening hours and services before visiting.</p>
-          {business.locality && <Link className="underline" href={`/locality/${localitySlug(business.locality)}`}>More businesses in {business.locality}</Link>}
-        </section>
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-sm text-navy/50 mb-6 flex-wrap">
           <a href="/" className="hover:text-navy transition-colors">KatrajPune</a>
           <span>/</span>
-          <a href="/directory" className="hover:text-navy transition-colors">Directory</a>
+          <Link href={`/directory${filterSuffix}`} className="hover:text-navy transition-colors">{filterSuffix ? "Directory results" : "Directory"}</Link>
           <span>/</span>
           <a href={`/category/${business.category}`} className="hover:text-navy transition-colors">{categoryLabel}</a>
           <span>/</span>
@@ -211,16 +183,11 @@ export default async function BusinessProfilePage({
           {/* Left column: Business details card */}
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white rounded-2xl shadow-sm border border-navy/10 overflow-hidden">
+              {heroImage && <ListingPhoto src={heroImage} name={business.name} className="max-h-72 w-full object-cover" />}
               <div className="p-6">
                 <div className="flex items-start justify-between gap-4 mb-2">
                   <h1 className="text-2xl font-bold text-navy leading-tight">{business.name}</h1>
-                  {isOpenToday ? (
-                    <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 text-green-700 text-sm font-semibold">
-                      <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Open
-                    </span>
-                  ) : (
-                    <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-sm font-semibold">Closed</span>
-                  )}
+
                 </div>
                 {business.locality && (
                   <p className="text-blue-600 font-medium text-sm mb-2">{business.locality}, Katraj, Pune</p>
@@ -241,6 +208,7 @@ export default async function BusinessProfilePage({
                   <p className="text-gray-700 leading-relaxed mb-6">{business.description}</p>
                 )}
 
+                {review && <p className="mb-6 text-sm text-gray-600">Details checked <time dateTime={review.checked}>{review.checked}</time> against the <a href={review.source} className="underline">{review.sourceLabel}</a>.</p>}
                 {/* Contact info */}
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">
@@ -349,7 +317,7 @@ export default async function BusinessProfilePage({
                   </a>
                 )}
                 <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${business.latitude},${business.longitude}`}
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${place}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 w-full px-4 py-3 bg-orange text-white text-sm font-medium rounded-xl text-center hover:bg-orange/90 transition-colors"
@@ -366,11 +334,11 @@ export default async function BusinessProfilePage({
             </div>
 
             {/* Photos */}
-            {business.photos && business.photos.length > 0 && (
+            {business.photos && business.photos.length > 1 && (
               <div className="bg-white rounded-2xl shadow-sm border border-navy/10 p-6">
                 <h3 className="text-sm font-bold text-navy uppercase tracking-wider mb-4">Photos</h3>
                 <div className="grid grid-cols-3 gap-3">
-                  {business.photos.map((photo: string, i: number) => (
+                  {business.photos.filter(photo => photo !== heroImage).map((photo: string, i: number) => (
                     <img
                       key={i}
                       loading="lazy"
@@ -407,14 +375,14 @@ export default async function BusinessProfilePage({
                   height="100%"
                   style={{ border: 0 }}
                   loading="lazy"
-                  src={`https://maps.google.com/maps?q=${business.latitude},${business.longitude}&zoom=15&output=embed`}
+                  src={`https://maps.google.com/maps?q=${place}&zoom=15&output=embed`}
                 />
               </div>
               <div className="p-4">
                 <h3 className="text-sm font-bold text-navy uppercase tracking-wider mb-2">Location</h3>
-                <p className="text-xs text-gray-500 font-mono mb-3">{business.latitude.toFixed(5)}, {business.longitude.toFixed(5)}</p>
+
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${business.latitude},${business.longitude}`}
+                  href={`https://www.google.com/maps/search/?api=1&query=${place}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block w-full px-4 py-2 bg-blue-50 text-blue-600 text-sm font-medium rounded-xl text-center hover:bg-blue-100 transition-colors"
@@ -425,57 +393,7 @@ export default async function BusinessProfilePage({
             </div>
 
 
-            {/* Claim Listing Card */}
-            <div className="bg-gradient-to-br from-navy/[0.03] via-amber-50/40 to-white rounded-2xl shadow-sm border border-amber-200/80 p-5 space-y-3.5">
-              <div className="flex items-center gap-3">
-                <img
-                  src="/images/katraj-verified-seal.jpg"
-                  alt="KatrajPune Official Verified Seal"
-                  className="w-12 h-12 rounded-full shadow-md border border-amber-300 shrink-0 object-cover"
-                />
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-full inline-block mb-0.5">
-                    Official Verification
-                  </span>
-                  <h4 className="text-sm font-bold text-navy">Claim &amp; Verify Listing</h4>
-                </div>
-              </div>
-              <p className="text-xs text-gray-600 leading-relaxed">
-                Are you the owner of <strong>{business.name}</strong>? Get official verification, direct customer WhatsApp inquiries, and earn the <strong>KatrajPune Gold Verified Seal</strong> for <strong>₹350/year</strong>.
-              </p>
-              <div className="space-y-2 pt-1">
-                <Link
-                  href={`/claim?slug=${business.slug}`}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-all text-center"
-                >
-                  <span>Claim &amp; Get Verified Seal (₹350)</span>
-                  <span>→</span>
-                </Link>
-                <p className="text-[11px] text-gray-500 text-center">
-                  Verification &amp; listing activation within 24–48 hours.
-                </p>
-              </div>
-            </div>
-
-
-            <div className="bg-white rounded-2xl shadow-sm border border-navy/10 p-6">
-              <h3 className="text-sm font-bold text-navy uppercase tracking-wider mb-4">Quick Facts</h3>
-              <div className="space-y-4">
-                <div className="flex justify-between text-sm border-b border-navy/5 pb-2 last:border-none last:pb-0">
-                  <span className="text-gray-600">Category</span>
-                  <span className="font-medium text-navy">{categoryLabel}</span>
-                </div>
-                <div className="flex justify-between text-sm border-b border-navy/5 pb-2 last:border-none last:pb-0">
-                  <span className="text-gray-600">Locality</span>
-                  <span className="font-medium text-navy">{business.locality}</span>
-                </div>
-                <div className="flex justify-between text-sm border-b border-navy/5 pb-2 last:border-none last:pb-0">
-                  <span className="text-gray-600">Status</span>
-                  <span className="font-medium text-navy">Approved</span>
-                </div>
-              </div>
-            </div>
-
+            <Link href={`/claim?slug=${business.slug}`} className="block px-4 py-3 text-sm text-navy underline">Business owner? Claim this listing</Link>
           </div>
         </div>
 
@@ -488,7 +406,7 @@ export default async function BusinessProfilePage({
                   More {categoryLabel} &amp; Nearby in {business.locality || "Katraj"}
                 </h3>
                 <p className="text-xs text-gray-500">
-                  Explore other verified local services and shops in Pune 411046
+                  Listings in the same locality or business category.
                 </p>
               </div>
               <Link
@@ -531,20 +449,6 @@ export default async function BusinessProfilePage({
       </div>
     </div>
   )
-}
-
-function getCategoryColor(category: string): string {
-  const colors: Record<string, string> = {
-    shopping: "#10b981",
-    restaurants: "#f43f5e",
-    healthcare: "#3b82f6",
-    education: "#8b5cf6",
-    home_services: "#f59e0b",
-    automotive: "#ef4444",
-    fitness: "#06b6d4",
-    professional_services: "#6366f1",
-  }
-  return colors[category] || "#10b981"
 }
 
 function getSchemaType(category: string): string {

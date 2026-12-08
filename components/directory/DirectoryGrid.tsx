@@ -1,17 +1,16 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo } from "react"
 import Link from "next/link"
-import { Business } from "@/types/business"
+import { useSearchParams } from "next/navigation"
+import { DirectoryListing, directoryFilters, matchesDirectory, mapQuery, updateDirectoryUrl } from "@/lib/directory"
+import ListingPhoto from "./ListingPhoto"
 import { BUSINESS_CATEGORIES } from "@/lib/maplibre"
 import { MapPin } from "lucide-react"
 
 interface DirectoryGridProps {
-  businesses: Business[]
-  initialQuery?: string
-  initialCategory?: string
-  initialLocality?: string | null
-  onViewOnMap?: (business: Business) => void
+  businesses: DirectoryListing[]
+  onViewOnMap?: (business: DirectoryListing) => void
 }
 
 const LANDMARKS = {
@@ -22,7 +21,7 @@ const LANDMARKS = {
 
 type LandmarkKey = keyof typeof LANDMARKS
 
-function distanceFromLandmark(business: Business, landmark: (typeof LANDMARKS)[LandmarkKey]) {
+function distanceFromLandmark(business: DirectoryListing, landmark: (typeof LANDMARKS)[LandmarkKey]) {
   const { latitude, longitude } = business
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
     || Math.abs(latitude) > 90 || Math.abs(longitude) > 180
@@ -49,32 +48,24 @@ const CATEGORY_EMOJIS: Record<string, string> = {
   professional_services: "💼",
 }
 
-const CATEGORY_COLORS: Record<string, string> = {
-  shopping: "#F59E0B",
-  restaurants: "#EF4444",
-  healthcare: "#10B981",
-  education: "#3B82F6",
-  home_services: "#8B5CF6",
-  automotive: "#6B7280",
-  fitness: "#EC4899",
-  professional_services: "#14B8A6",
-}
-
-export default function DirectoryGrid({
-  businesses,
-  initialQuery = "",
-  initialCategory = "all",
-  initialLocality = null,
-  onViewOnMap,
-}: DirectoryGridProps) {
-  const [searchQuery, setSearchQuery] = useState(initialQuery)
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory)
-  const [selectedLocality, setSelectedLocality] = useState<string>(initialLocality || "all")
-  const [landmarkKey, setLandmarkKey] = useState<LandmarkKey | "">("")
+export default function DirectoryGrid({ businesses, onViewOnMap }: DirectoryGridProps) {
+  const params = useSearchParams()
+  const filterSuffix = directoryFilters(params)
+  const searchQuery = params.get("search") ?? params.get("q") ?? ""
+  const selectedCategory = params.get("category") || "all"
+  const selectedLocality = params.get("locality") || "all"
+  const key = params.get("landmark")
+  const landmarkKey = key && Object.prototype.hasOwnProperty.call(LANDMARKS, key) ? key as LandmarkKey : ""
   const landmark = landmarkKey ? LANDMARKS[landmarkKey] : undefined
-  const [visibleCount, setVisibleCount] = useState<number>(24)
-
-  useEffect(() => { setSearchQuery(initialQuery); setVisibleCount(24) }, [initialQuery])
+  const [visibleCount, setVisibleCount] = useState(24)
+  const setSearchQuery = (search: string) => updateDirectoryUrl({ search })
+  const setSelectedCategory = (category: string) => updateDirectoryUrl({ category })
+  const setSelectedLocality = (locality: string) => updateDirectoryUrl({ locality })
+  const setLandmarkKey = (landmark: string) => updateDirectoryUrl({ landmark })
+  const reset = () => {
+    updateDirectoryUrl({ search: null, category: null, locality: null, landmark: null })
+    setVisibleCount(24)
+  }
 
   // Unique localities list
   const localities = useMemo(() => {
@@ -98,22 +89,8 @@ export default function DirectoryGrid({
 
   // Filter and sort businesses
   const filteredBusinesses = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim()
     return businesses
-      .filter((b) => {
-        const matchCategory =
-          selectedCategory === "all" || b.category === selectedCategory
-        const matchLocality =
-          selectedLocality === "all" || b.locality === selectedLocality
-        const matchQuery =
-          !q ||
-          b.name.toLowerCase().includes(q) ||
-          b.category.toLowerCase().includes(q) ||
-          (b.locality && b.locality.toLowerCase().includes(q)) ||
-          (b.address && b.address.toLowerCase().includes(q)) ||
-          (b.description && b.description.toLowerCase().includes(q))
-        return matchCategory && matchLocality && matchQuery
-      })
+      .filter(b => matchesDirectory(b, searchQuery, selectedCategory, selectedLocality))
       .sort((a, b) => {
         if (landmark) {
           const aDistance = distances.get(a.slug) ?? Infinity
@@ -206,12 +183,13 @@ export default function DirectoryGrid({
               <option key={key} value={key}>{point.name}</option>
             ))}
           </select>
-          <p id="distance-help" className="text-xs text-gray-700">Sorted by straight-line distance when a landmark is selected.</p>
+          <p id="distance-help" className="text-xs text-gray-700">Distances are estimates from directory map pins. Walking routes may be longer.</p>
         </div>
 
         {/* Category Chips */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
           <button
+            aria-pressed={selectedCategory === "all"}
             onClick={() => {
               setSelectedCategory("all")
               setVisibleCount(24)
@@ -225,8 +203,9 @@ export default function DirectoryGrid({
             <span>🏙️</span>
             <span>All Categories ({businesses.length})</span>
           </button>
-          {BUSINESS_CATEGORIES.map((cat) => (
+          {BUSINESS_CATEGORIES.filter(cat => cat.value !== "all").map((cat) => (
             <button
+              aria-pressed={selectedCategory === cat.value}
               key={cat.value}
               onClick={() => {
                 setSelectedCategory(cat.value)
@@ -252,13 +231,7 @@ export default function DirectoryGrid({
           </span>
           {(searchQuery || selectedCategory !== "all" || selectedLocality !== "all" || landmark) && (
             <button
-              onClick={() => {
-                setSearchQuery("")
-                setSelectedCategory("all")
-                setSelectedLocality("all")
-                setLandmarkKey("")
-                setVisibleCount(24)
-              }}
+              onClick={reset}
               className="text-orange font-bold hover:underline"
             >
               Reset Filters
@@ -276,12 +249,7 @@ export default function DirectoryGrid({
             Try adjusting your search terms, locality, or category filter.
           </p>
           <button
-            onClick={() => {
-              setSearchQuery("")
-              setSelectedCategory("all")
-              setSelectedLocality("all")
-              setLandmarkKey("")
-            }}
+            onClick={reset}
             className="px-4 py-2 bg-navy text-white text-sm font-semibold rounded-xl hover:bg-blue transition-colors"
           >
             Clear All Filters
@@ -290,155 +258,32 @@ export default function DirectoryGrid({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {visibleBusinesses.map((biz) => {
-            const photoUrl =
-              biz.logo_url || (biz.photos && biz.photos.length > 0 ? biz.photos[0] : null)
             const distance = distances.get(biz.slug)
-            const catColor = CATEGORY_COLORS[biz.category] || "#10243A"
-            const emoji = CATEGORY_EMOJIS[biz.category] || "📍"
-
-            return (
-              <div key={biz.slug}
-                className="bg-white rounded-2xl border border-navy/10 shadow-sm hover:shadow-lg transition-all overflow-hidden flex flex-col group"
-                >
-                {/* Photo & badges container */}
-                <div className="relative h-44 overflow-hidden bg-gray-100">
-                  {photoUrl ? (
-                    <img
-                      src={photoUrl}
-                      alt={biz.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div
-                      className="w-full h-full flex items-center justify-center"
-                      style={{
-                        background: `linear-gradient(135deg, #10243A 0%, ${catColor} 100%)`,
-                      }}
-                    >
-                      <span className="text-5xl">{emoji}</span>
-                    </div>
-                  )}
-
-                  {/* Gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-
-                  {/* Category chip */}
-                  <div className="absolute top-3 left-3">
-                    <span
-                      className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider backdrop-blur-md"
-                      style={{
-                        backgroundColor: "rgba(255, 255, 255, 0.9)",
-                        color: catColor,
-                      }}
-                    >
-                      {biz.category.replace(/_/g, " ")}
-                    </span>
-                  </div>
-
-
-                  {/* Locality badge on image */}
-                  {biz.locality && (
-                    <div className="absolute bottom-3 left-3 text-white text-xs font-semibold drop-shadow-md">
-                      📍 {biz.locality}, Katraj
-                    </div>
-                  )}
-                </div>
-
-                {/* Card Body */}
-                <div className="p-4 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-start justify-between gap-2 mb-1.5">
-                      <Link
-                        href={`/business/${biz.slug}`}
-                        className="text-base font-bold text-navy hover:text-blue transition-colors line-clamp-1"
-                      >
-                        {biz.name}
-                      </Link>
-                    </div>
-
-                    {landmark && (
-                      <p className="mb-2 text-xs font-semibold text-navy">
-                        {distance === undefined ? "Distance unavailable" : `${distance.toFixed(1)} km from ${landmark.name}`}
-                      </p>
-                    )}
-                    {biz.address && (
-                      <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mb-3">
-                        {biz.address}
-                      </p>
-                    )}
-
-                    {biz.description && (
-                      <p className="text-xs text-gray-600 line-clamp-2 leading-snug mb-3">
-                        {biz.description}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Action buttons */}
-                  <div className="pt-3 border-t border-gray-100 space-y-2">
-                    <div className="flex items-center gap-2">
-                      {biz.whatsapp ? (
-                        <a
-                          href={`https://wa.me/${biz.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
-                            `Hello ${biz.name}, I found your business on KatrajPune.com!`
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex-1 py-2 px-3 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors shadow-sm"
-                        >
-                          <span>💬</span> WhatsApp
-                        </a>
-                      ) : null}
-
-                      {biz.phone ? (
-                        <a
-                          href={`tel:${biz.phone}`}
-                          className="flex-1 py-2 px-3 bg-navy hover:bg-blue text-white text-xs font-bold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors shadow-sm"
-                        >
-                          <span>📞</span> Call
-                        </a>
-                      ) : null}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {onViewOnMap ? (
-                        <button
-                          onClick={() => onViewOnMap(biz)}
-                          className="flex-1 py-1.5 px-2 bg-orange/10 hover:bg-orange/20 text-orange text-xs font-bold rounded-lg text-center transition-colors"
-                        >
-                          🗺️ View on Map
-                        </button>
-                      ) : (
-                        <Link
-                          href={`/?focus=${biz.slug}&lat=${biz.latitude}&lng=${biz.longitude}`}
-                          className="flex-1 py-1.5 px-2 bg-orange/10 hover:bg-orange/20 text-orange text-xs font-bold rounded-lg text-center transition-colors"
-                        >
-                          🗺️ View on Map
-                        </Link>
-                      )}
-
-                      <Link
-                        href={`/business/${biz.slug}`}
-                        className="flex-1 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 text-navy text-xs font-bold rounded-lg text-center transition-colors"
-                      >
-                        Profile →
-                      </Link>
-                    </div>
-
-                    <div className="pt-1 text-center">
-                      <Link
-                        href={`/claim?slug=${biz.slug}`}
-                        className="text-[10px] text-gray-400 hover:text-orange font-medium transition-colors"
-                      >
-                        Own this business? Claim for ₹350 →
-                      </Link>
-                    </div>
-                  </div>
+            const mapParams = new URLSearchParams(params.toString())
+            mapParams.set("view", "map")
+            mapParams.set("focus", biz.slug)
+            mapParams.set("lat", String(biz.latitude))
+            mapParams.set("lng", String(biz.longitude))
+            return <article key={biz.slug} className="flex flex-col overflow-hidden rounded-xl border border-navy/15 bg-white">
+              {biz.photo && <ListingPhoto src={biz.photo} name={biz.name} className="h-40 w-full object-cover" />}
+              <div className="flex flex-1 flex-col p-5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">{biz.category.replace(/_/g, " ")}</p>
+                <h2 className="mt-2 text-lg font-bold leading-tight text-navy">
+                  <Link prefetch={false} className="hover:underline" href={`/business/${biz.slug}${filterSuffix}`}>{biz.name}</Link>
+                </h2>
+                {landmark && <p className="mt-2 text-sm font-semibold text-navy">{distance === undefined ? "Distance unavailable" : `${distance.toFixed(1)} km from ${landmark.name}`}</p>}
+                <p className="mb-4 mt-2 text-sm leading-relaxed text-gray-600">{biz.address && biz.address !== biz.name ? biz.address : biz.locality}</p>
+                <div className="mt-auto flex flex-wrap items-center gap-x-4 border-t border-gray-200 pt-1 text-sm font-semibold text-navy">
+                  <a className="py-3 underline" href={`https://www.google.com/maps/dir/?api=1&destination=${mapQuery(biz)}`}>Directions</a>
+                  {biz.phone && <a className="py-3 underline" href={`tel:${biz.phone}`}>Call</a>}
+                  {onViewOnMap
+                    ? <button className="py-3 underline" onClick={() => onViewOnMap(biz)}>View on map</button>
+                    : <Link prefetch={false} className="py-3 underline" href={`/?${mapParams}`}>View on map</Link>}
                 </div>
               </div>
-          )
-        })}
-      </div>
+            </article>
+          })}
+        </div>
       )}
 
       {/* Load More Button */}

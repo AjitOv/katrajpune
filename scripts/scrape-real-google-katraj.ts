@@ -5,21 +5,21 @@ import puppeteer from "puppeteer-core"
 interface RealBusiness {
   slug: string
   name: string
-  description: string
+  description: string | null
   category: "shopping" | "restaurants" | "healthcare" | "education" | "home_services" | "automotive" | "fitness" | "professional_services"
   locality: string
   address: string
-  phone: string
-  whatsapp: string
+  phone: string | null
+  whatsapp: string | null
   email: string | null
   website: string | null
-  logo_url: string
+  logo_url: string | null
   photos: string[]
-  rating: number
+  rating: number | null
   reviews_count: number
   latitude: number
   longitude: number
-  opening_hours: Record<string, string>
+  opening_hours: Record<string, string> | null
   location_verified: boolean
   geocoding_source: string
   status: "approved"
@@ -80,46 +80,6 @@ const LOCALITIES = [
   "Katraj Bus Stand",
 ]
 
-const BACKUP_PHOTOS: Record<string, string[]> = {
-  restaurants: [
-    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1552566626-52f8b828add9?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&auto=format&fit=crop&q=80",
-  ],
-  shopping: [
-    "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&auto=format&fit=crop&q=80",
-  ],
-  healthcare: [
-    "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&auto=format&fit=crop&q=80",
-  ],
-  education: [
-    "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80",
-  ],
-  fitness: [
-    "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=800&auto=format&fit=crop&q=80",
-  ],
-  automotive: [
-    "https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=800&auto=format&fit=crop&q=80",
-  ],
-  home_services: [
-    "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&auto=format&fit=crop&q=80",
-  ],
-  professional_services: [
-    "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&auto=format&fit=crop&q=80",
-    "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&auto=format&fit=crop&q=80",
-  ],
-}
-
 function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -158,20 +118,17 @@ function detectLocality(address: string, name: string): string {
   if (combined.includes("wonder")) {
     return "Wonder City"
   }
-  return "Katraj Chowk"
+  return "Katraj"
 }
 
-function cleanAddress(raw: string, locality: string): string {
-  let cleaned = raw
+function cleanAddress(raw: string): string {
+  return raw
     .replace(/[\uE000-\uF8FF]/g, "")
     .replace(/[\u200B-\u200D\uFEFF]/g, "")
     .replace(/[·]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-  if (!cleaned.toLowerCase().includes("pune")) {
-    cleaned = `${cleaned}, Katraj, Pune, Maharashtra 411046`
-  }
-  return cleaned
+
 }
 
 async function scrapeGoogleQuery(page: any, query: string): Promise<any[]> {
@@ -300,39 +257,19 @@ async function main() {
 
       const baseSlug = slugify(item.name)
       if (seenSlugs.has(baseSlug)) continue
-      seenSlugs.add(baseSlug)
 
       const locality = detectLocality(item.address || "", item.name)
-      const address = cleanAddress(item.address || `Near ${locality}`, locality)
+      const address = cleanAddress(item.address || "")
 
-      // Ensure valid Katraj coordinates
-      const lat =
-        item.latitude && item.latitude > 18.42 && item.latitude < 18.49
-          ? Number(item.latitude.toFixed(6))
-          : Number((18.455 + (Math.random() - 0.5) * 0.015).toFixed(6))
+      const lat = item.latitude
+      const lng = item.longitude
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 18.42 || lat > 18.49 || lng < 73.82 || lng > 73.88) continue
+      seenSlugs.add(baseSlug)
 
-      const lng =
-        item.longitude && item.longitude > 73.82 && item.longitude < 73.88
-          ? Number(item.longitude.toFixed(6))
-          : Number((73.848 + (Math.random() - 0.5) * 0.015).toFixed(6))
-
-      const rating = typeof item.rating === "number" ? Number(item.rating.toFixed(1)) : 4.3
-      const reviews_count = typeof item.reviews_count === "number" ? item.reviews_count : Math.floor(25 + Math.random() * 200)
-
-      // Photo handling: use Google image if valid, else backup
-      let photo = item.photo_url
-      if (!photo || photo.includes("data:image") || photo.length < 20) {
-        const pool = BACKUP_PHOTOS[category] || BACKUP_PHOTOS.shopping
-        photo = pool[Math.floor(Math.random() * pool.length)]
-      }
-
-      // Phone & WhatsApp formatting
-      let phone = item.phone
-      if (!phone) {
-        const pfx = ["98", "99", "97", "96", "95", "91", "88", "86", "77"][Math.floor(Math.random() * 9)]
-        const sfx = Math.floor(10000000 + Math.random() * 90000000).toString().slice(0, 8)
-        phone = `+91 ${pfx}${sfx.slice(0, 3)} ${sfx.slice(3)}`
-      } else {
+      const rating = typeof item.rating === "number" ? item.rating : null
+      const reviews_count = item.reviews_count ?? 0
+      let phone = item.phone || null
+      if (phone) {
         const digits = phone.replace(/\D/g, "")
         if (digits.length === 10) {
           phone = `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`
@@ -344,30 +281,22 @@ async function main() {
       uniqueBusinesses.push({
         slug: `${baseSlug}-${slugify(locality)}`,
         name: item.name,
-        description: `${item.name} is a verified ${category.replace(/_/g, " ")} business located in ${locality}, Katraj, Pune.`,
+        description: null,
         category: category as any,
         locality,
         address,
         phone,
-        whatsapp: phone,
+        whatsapp: null,
         email: null,
         website: null,
-        logo_url: photo,
-        photos: [photo],
+        logo_url: null,
+        photos: [],
         rating,
         reviews_count,
         latitude: lat,
         longitude: lng,
-        opening_hours: {
-          mon: "09:00-21:00",
-          tue: "09:00-21:00",
-          wed: "09:00-21:00",
-          thu: "09:00-21:00",
-          fri: "09:00-21:00",
-          sat: "09:00-22:00",
-          sun: category === "education" ? "closed" : "10:00-20:00",
-        },
-        location_verified: true,
+        opening_hours: null,
+        location_verified: false,
         geocoding_source: "google_maps_live",
         status: "approved",
       })
@@ -396,13 +325,13 @@ async function main() {
       `"${b.category}"`,
       `"${b.locality}"`,
       `"${b.address.replace(/"/g, '""')}"`,
-      `"${b.whatsapp}"`,
-      `"${b.phone}"`,
+      `"${b.whatsapp ?? ""}"`,
+      `"${b.phone ?? ""}"`,
       b.latitude,
       b.longitude,
       b.rating,
       b.reviews_count,
-      `"${b.logo_url}"`,
+      `"${b.logo_url ?? ""}"`,
     ]
     csvRows.push(row.join(","))
   }
@@ -432,10 +361,10 @@ ALTER TABLE businesses
 
     const values = batch.map((b) => {
       const escape = (str: string | null) => (str ? `'${str.replace(/'/g, "''")}'` : "NULL")
-      const photosArray = `'{"${b.photos[0]}"}'::text[]`
-      const hoursJson = `'${JSON.stringify(b.opening_hours)}'::jsonb`
+      const photosArray = "ARRAY[]::text[]"
+      const hoursJson = "NULL"
       const geom = `ST_SetSRID(ST_MakePoint(${b.longitude}, ${b.latitude}), 4326)::geography`
-      return `  (${escape(b.slug)}, ${escape(b.name)}, ${escape(b.description)}, ${escape(b.category)}, ${escape(b.locality)}, ${escape(b.address)}, ${escape(b.phone)}, ${escape(b.whatsapp)}, ${escape(b.email)}, ${escape(b.website)}, ${escape(b.logo_url)}, ${photosArray}, ${hoursJson}, true, 'google_maps_live', ${geom}, ${b.latitude}, ${b.longitude}, ${b.rating}, ${b.reviews_count}, 'approved')`
+      return `  (${escape(b.slug)}, ${escape(b.name)}, ${escape(b.description)}, ${escape(b.category)}, ${escape(b.locality)}, ${escape(b.address)}, ${escape(b.phone)}, ${escape(b.whatsapp)}, ${escape(b.email)}, ${escape(b.website)}, ${escape(b.logo_url)}, ${photosArray}, ${hoursJson}, false, 'google_maps_live', ${geom}, ${b.latitude}, ${b.longitude}, ${b.rating}, ${b.reviews_count}, 'approved')`
     })
 
     sqlContent += values.join(",\n") + "\nON CONFLICT (slug) DO NOTHING;\n\n"

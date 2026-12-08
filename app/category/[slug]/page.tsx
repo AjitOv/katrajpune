@@ -1,3 +1,5 @@
+import ListingPhoto from "@/components/directory/ListingPhoto"
+import { directoryListing } from "@/lib/directory"
 import { PAGE_SIZE, pageNumber, pagePath, localitySlug, jsonLd } from "@/lib/seo"
 import Pagination from "@/components/seo/Pagination"
 import { notFound } from "next/navigation"
@@ -20,10 +22,10 @@ export async function generateMetadata({ params, searchParams }: { params: { slu
 
   return {
     title: `${label} in Katraj, Pune${page > 1 ? ` — Page ${page}` : ""}`,
-    description: `Discover the best ${label.toLowerCase()} in Katraj, Pune. Find ${all.length} listed businesses with WhatsApp, ratings, and map locations.`,
+    description: `Browse ${all.length} ${label.toLowerCase()} listings around Katraj, Pune. Compare addresses and open directions to a business.`,
     openGraph: {
       title: `${label} in Katraj, Pune${page > 1 ? ` — Page ${page}` : ""}`,
-      description: `Find the best ${label.toLowerCase()} businesses in Katraj, Pune on an interactive map.`,
+      description: `Find ${label.toLowerCase()} businesses in Katraj, Pune on an interactive map.`,
       type: "website",
       url: `https://katrajpune.com${pagePath(`/category/${params.slug}`,page)}`,
       siteName: "KatrajPune",
@@ -122,7 +124,7 @@ export default async function CategoryPage({
               + Add Listing (₹350)
             </Link>
             <Link
-              href={`/?view=map`}
+              href={`/?view=map&category=${params.slug}`}
               className="px-3.5 py-2 bg-navy text-white text-xs font-bold rounded-xl hover:bg-blue transition-colors flex items-center gap-1.5"
             >
               <span>🗺️</span> View on Map
@@ -135,46 +137,17 @@ export default async function CategoryPage({
         <p className="mb-6 text-sm text-gray-600">Browse {label.toLowerCase()} listings and compare addresses, map locations and available contact details. Confirm hours, services and availability directly with each business. Page {page} of {total}.</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {visible.map((biz) => {
-            const photoUrl = biz.logo_url || (biz.photos && biz.photos.length > 0 ? biz.photos[0] : null)
+            const photoUrl = directoryListing(biz).photo
             return (
               <div
                 key={biz.slug}
                 className="bg-white rounded-2xl border border-navy/10 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group"
               >
-                <div className="h-44 bg-gray-100 relative overflow-hidden">
-                  {photoUrl ? (
-                    <img
-                      loading="lazy"
-                      decoding="async"
-                      src={photoUrl}
-                      alt={biz.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-navy text-white text-4xl">
-                      {getMarkerEmoji(biz.category)}
-                    </div>
-                  )}
-
-                  {biz.rating && (
-                    <div className="absolute top-3 right-3">
-                      <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500 text-white shadow-sm">
-                        ★ {biz.rating.toFixed(1)}
-                      </span>
-                    </div>
-                  )}
-
-                  {biz.locality && (
-                    <div className="absolute bottom-3 left-3 text-white text-xs font-semibold drop-shadow-md">
-                      📍 {biz.locality}
-                    </div>
-                  )}
-                </div>
-
+                {photoUrl && <ListingPhoto src={photoUrl} name={biz.name} className="h-40 w-full object-cover" />}
                 <div className="p-4 flex-1 flex flex-col justify-between">
                   <div>
                     <h3 className="text-base font-bold text-navy group-hover:text-blue transition-colors mb-1">
-                      {biz.name}
+                      <Link href={`/business/${biz.slug}`}>{biz.name}</Link>
                     </h3>
                     <p className="text-xs text-gray-500 line-clamp-2 mb-2">{biz.address}</p>
                     {biz.description && (

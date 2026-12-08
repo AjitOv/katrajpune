@@ -4,6 +4,8 @@ import { CATEGORY_LABELS } from "@/types/business"
 import { SITE_URL, localities, localitySlug } from "@/lib/seo"
 import { KATRAJ_GUIDES } from "@/lib/guides/data"
 
+import { reviewedListings } from "@/lib/data/reviewed"
+
 export const revalidate = 3600
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const businesses = await getAllApprovedBusinesses()
@@ -19,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/free-ai-audit",
     "/add-business",
     "/claim",
+    ...businesses.filter(b => reviewedListings[b.slug]).map(b => `/business/${b.slug}`),
     ...KATRAJ_GUIDES.map((g) => `/guides/${g.slug}`),
     ...Object.keys(CATEGORY_LABELS)
       .filter((cat) => businesses.some((b) => b.category === cat))

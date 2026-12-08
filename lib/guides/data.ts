@@ -22,12 +22,12 @@ export const KATRAJ_GUIDES: LocalGuide[] = [
       { label: "Pune District visitor information", url: "https://pune.gov.in/en/tourist-place/rajiv-gandhi-zoological-park-and-wildlife-research-centre-katraj/" },
     ],
     contentHtml: `
-      <h2>Before you leave</h2>
-      <p>The zoo’s ticket portal lists Wednesday as its weekly closure. Check the portal for current admission details, especially for a public holiday or a late-afternoon visit. Ask for the last admission time as well as the closing time. The zoo is on Pune–Satara Road opposite Katraj Dairy. For a cab, use the visitor entrance of Rajiv Gandhi Zoological Park as the destination instead of the lake.</p>
+      <h2>Which day is Katraj Zoo closed?</h2>
+      <p>Katraj Zoo closes on Wednesdays according to the <a href="https://zooticket.pmc.gov.in/">municipal ticket portal</a>. Check the portal for current admission details, especially for a public holiday or a late-afternoon visit. Ask for the last admission time as well as the closing time. </p><h2>Where is the visitor entrance?</h2><p>The zoo is on Pune–Satara Road opposite Katraj Dairy. For a cab, use the visitor entrance of Rajiv Gandhi Zoological Park as the destination instead of the lake.</p>
       <h2>Plan around the people you’re bringing</h2>
       <p>With young children, pick the exhibits they most want to see and allow time for breaks. If anyone needs step-free access or a battery vehicle, ask where boarding happens, how to reserve assistance, and whether it runs on the day you visit. School groups should confirm the booking process and group admission requirements directly with the park.</p>
       <h2>Make the return easier</h2>
-      <p>Save your pickup point before entering. If you came by bus, check the return stop and the destination displayed on the bus before boarding. The <a href="/guides/katraj-bus-depot-pmpml-transit-guide">Katraj bus planning guide</a> explains how to check the two ends of a trip.</p>
+      <p>Save your pickup point before entering. If you came by bus, check the return stop and the destination displayed on the bus before boarding. The <a href="/guides/katraj-bus-depot-pmpml-transit-guide">Katraj bus planning guide</a> explains how to check the two ends of a trip. For a meal after your visit, <a href="/directory?category=restaurants&amp;landmark=zoo">compare restaurants by distance from the zoo</a>.</p>
     `,
   },
   {
@@ -38,7 +38,8 @@ export const KATRAJ_GUIDES: LocalGuide[] = [
     updatedDate: "2026-12-08",
     category: "Food",
     contentHtml: `
-      <h2>Start with where you’ll be</h2>
+      <h2>Where can I find misal near Bharati Vidyapeeth?</h2>
+      <p>The directory lists <a href="/business/sampurn-satvik-misal-bharati-vidyapeeth">Sampurn Satvik Misal in Bharati Vidyapeeth</a>. To compare it with other options, <a href="/directory?search=misal&amp;landmark=campus">sort misal listings by distance from campus</a>.</p>
       <p>Open the <a href="/directory?search=misal">directory search for misal</a>. If you’re coming from college, use Bharati Vidyapeeth campus as the starting point in the distance filter. If you’re already on Pune–Satara Road, Katraj Dairy or the zoo may be a better starting point. Check the pin and the street crossing before choosing a shop. A short straight-line distance can still mean a longer walk.</p>
       <h2>Ask before making a special trip</h2>
       <p>Confirm when misal is served and whether it’s still available if you’re visiting later in the day. Ask what comes with a plate, including pav, extra rassa and any charge for refills. If your group prefers different spice levels, ask whether the tarri can be served separately. For takeaway, check whether the farsan and gravy can be packed separately.</p>
@@ -58,8 +59,8 @@ export const KATRAJ_GUIDES: LocalGuide[] = [
       { label: "Pune Metro route map", url: "https://www.punemetrorail.org/route-map" },
     ],
     contentHtml: `
-      <h2>Check the boarding stop</h2>
-      <p>Use your nearest named stop as the origin in the PMPML planner. If you’re near the zoo, check results for the stop by the park as well as the Katraj bus stand. Compare the stop names and pins, then check which side of the road you need and where you can cross.</p>
+      <h2>Which Katraj stop should I enter in the PMPML planner?</h2>
+      <p>Enter your nearest named boarding stop and your destination in the <a href="https://pmpml.org/journey_plan">PMPML journey planner</a>. If you’re near the zoo, check results for the stop by the park as well as the Katraj bus stand. Compare the stop names and pins, then check which side of the road you need and where you can cross.</p>
       <h2>Choose the destination with the transfer in mind</h2>
       <ul>
         <li><strong>Swargate:</strong> If you’re continuing by metro or intercity bus, check the walk from your bus drop-off to the correct station entrance or terminal.</li>
@@ -84,7 +85,7 @@ export const KATRAJ_GUIDES: LocalGuide[] = [
     ],
     contentHtml: `
       <h2>Use your classroom as the starting point</h2>
-      <p>Mark the gate you’ll use at Bharati Vidyapeeth’s Dhankawadi campus or PICT near Trimurti Chowk. Walk the route from each shortlisted room at the time you would ordinarily leave for class. Check the crossing, street lighting, and the route you would take back after an evening lab.</p>
+      <p>Mark the gate you’ll use at Bharati Vidyapeeth’s Dhankawadi campus or <a href="/business/sctrs-pune-institute-of-computer-technology-katraj-chowk">PICT near Trimurti Chowk</a>. Walk the route from each shortlisted room at the time you would ordinarily leave for class. Check the crossing, street lighting, and the route you would take back after an evening lab.</p>
       <h2>Compare the same costs for every room</h2>
       <p>Add rent, mess or grocery costs, transport, utilities and any laundry charge to get the monthly cost. On a separate line, record the refundable deposit and any one-time fees. If a mess is included, check which meals and days it covers, whether there is service during breaks, and what is charged separately.</p>
       <h2>Ask for the terms in writing</h2>

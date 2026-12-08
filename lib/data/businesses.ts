@@ -3,11 +3,15 @@ import path from "path"
 import { createClient } from "@supabase/supabase-js"
 import { Business } from "@/types/business"
 
+import { reviewedListings } from "./reviewed"
+
 function toPublicBusiness(business: Business): Business {
   const ownerSubmitted = business.geocoding_source === "owner_submission"
   return {
     ...business,
     description: ownerSubmitted ? business.description : null,
+    phone: ownerSubmitted ? business.phone : null,
+    opening_hours: ownerSubmitted ? business.opening_hours : null,
     whatsapp: ownerSubmitted ? business.whatsapp : null,
     logo_url: ownerSubmitted ? business.logo_url : null,
     photos: ownerSubmitted ? business.photos : [],
@@ -16,6 +20,7 @@ function toPublicBusiness(business: Business): Business {
     reviews_count: 0,
     latitude: Number(business.latitude),
     longitude: Number(business.longitude),
+    ...reviewedListings[business.slug]?.details,
   }
 }
 
