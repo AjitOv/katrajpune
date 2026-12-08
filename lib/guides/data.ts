@@ -18,12 +18,12 @@ export const KATRAJ_GUIDES: LocalGuide[] = [
     updatedDate: "2026-12-08",
     category: "Attractions",
     sources: [
-      { label: "Rajiv Gandhi Zoological Park visitor website", url: "https://punezoo.in/" },
-      { label: "Zoo annual report, Central Zoo Authority", url: "https://cza.nic.in/uploads/documents/reports/english/AR_punezoo_2425.pdf#page=9" },
+      { label: "Pune Municipal Corporation zoo ticket portal", url: "https://zooticket.pmc.gov.in/" },
+      { label: "Pune District visitor information", url: "https://pune.gov.in/en/tourist-place/rajiv-gandhi-zoological-park-and-wildlife-research-centre-katraj/" },
     ],
     contentHtml: `
       <h2>Before you leave</h2>
-      <p>The zoo’s annual report lists Wednesday as its weekly closure. Check with the park before setting off on a public holiday or planning a late-afternoon visit. Ask for the last admission time as well as the closing time. The zoo is on Pune–Satara Road opposite Katraj Dairy. For a cab, use the visitor entrance of Rajiv Gandhi Zoological Park as the destination instead of the lake.</p>
+      <p>The zoo’s ticket portal lists Wednesday as its weekly closure. Check the portal for current admission details, especially for a public holiday or a late-afternoon visit. Ask for the last admission time as well as the closing time. The zoo is on Pune–Satara Road opposite Katraj Dairy. For a cab, use the visitor entrance of Rajiv Gandhi Zoological Park as the destination instead of the lake.</p>
       <h2>Plan around the people you’re bringing</h2>
       <p>With young children, pick the exhibits they most want to see and allow time for breaks. If anyone needs step-free access or a battery vehicle, ask where boarding happens, how to reserve assistance, and whether it runs on the day you visit. School groups should confirm the booking process and group admission requirements directly with the park.</p>
       <h2>Make the return easier</h2>
