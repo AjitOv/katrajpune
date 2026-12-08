@@ -19,13 +19,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/free-ai-audit",
     "/add-business",
     "/claim",
-    "/deals",
     ...KATRAJ_GUIDES.map((g) => `/guides/${g.slug}`),
     ...Object.keys(CATEGORY_LABELS)
       .filter((cat) => businesses.some((b) => b.category === cat))
       .map((cat) => `/category/${cat}`),
     ...localities(businesses).map((label) => `/locality/${localitySlug(label)}`),
-    ...businesses.map((b) => `/business/${b.slug}`),
   ]
-  return Array.from(new Set(paths)).map((path) => ({ url: SITE_URL + path }))
+  return Array.from(new Set(paths)).map((path) => ({
+    url: SITE_URL + path,
+    lastModified: KATRAJ_GUIDES.find((guide) => path === `/guides/${guide.slug}`)?.updatedDate,
+  }))
 }

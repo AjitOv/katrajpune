@@ -4,9 +4,6 @@ import { Business } from "@/types/business"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import { getMarkerEmoji } from "@/lib/markers"
-import DhanDematBanner from "@/components/ads/DhanDematBanner"
-import DynamicAdBanner from "@/components/ads/DynamicAdBanner"
-import ZotozAuditBanner from "@/components/promo/ZotozAuditBanner"
 
 export const dynamic = "force-dynamic"
 
@@ -24,6 +21,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
   return {
     title,
+    robots: { index: false, follow: true },
     description,
     openGraph: {
       title,
@@ -87,26 +85,6 @@ export default async function BusinessProfilePage({
     )
     .slice(0, 4)
 
-  // Direct Answer / AEO Q&A data
-  const faqs = [
-    {
-      question: `Where is ${business.name} located in Katraj, Pune?`,
-      answer: `${business.name} is located at ${business.address || `${business.locality || "Katraj"}, Pune, Maharashtra 411046`}. Exact GPS coordinates: Latitude ${business.latitude.toFixed(5)}, Longitude ${business.longitude.toFixed(5)}.`,
-    },
-    {
-      question: `How can I contact ${business.name} or reach out via WhatsApp?`,
-      answer: business.whatsapp || business.phone
-        ? `You can reach ${business.name} directly via WhatsApp or phone at ${business.whatsapp || business.phone}.`
-        : `${business.name} is a verified listing under ${categoryLabel} on KatrajPune.com.`,
-    },
-    {
-      question: `What is the rating and customer feedback for ${business.name}?`,
-      answer: business.rating
-        ? `${business.name} has a rating of ${business.rating} out of 5 based on ${business.reviews_count || 1} review(s) in ${business.locality || "Katraj"}, Pune.`
-        : `${business.name} is a verified ${categoryLabel} business located in Katraj, Pune.`,
-    },
-  ]
-
   const jsonLdGraph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -134,7 +112,6 @@ export default async function BusinessProfilePage({
           longitude: business.longitude,
         },
         hasMap: `https://www.google.com/maps/search/?api=1&query=${business.latitude},${business.longitude}`,
-        priceRange: "₹₹",
         areaServed: [
           {
             "@type": "AdministrativeArea",
@@ -145,29 +122,6 @@ export default async function BusinessProfilePage({
             name: "Pune",
           },
         ],
-        ...(business.rating
-          ? {
-              aggregateRating: {
-                "@type": "AggregateRating",
-                ratingValue: Number(business.rating),
-                reviewCount: Number(business.reviews_count || 1),
-                bestRating: "5",
-                worstRating: "1",
-              },
-            }
-          : {}),
-      },
-      {
-        "@type": "FAQPage",
-        "@id": `https://katrajpune.com/business/${business.slug}#faq`,
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: f.answer,
-          },
-        })),
       },
       {
         "@type": "BreadcrumbList",
@@ -231,16 +185,6 @@ export default async function BusinessProfilePage({
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 backdrop-blur text-sm font-bold uppercase tracking-wider" style={{ backgroundColor: categoryColor + "20", color: categoryColor }}>
                 {categoryLabel}
               </div>
-              {business.location_verified && (
-                <span className="ml-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur text-navy text-xs font-extrabold shadow-sm border border-amber-300">
-                  <img
-                    src="/images/katraj-verified-seal.jpg"
-                    alt="Verified Seal"
-                    className="w-4 h-4 rounded-full object-cover"
-                  />
-                  <span>Verified Merchant</span>
-                </span>
-              )}
             </div>
           </header>
         )
@@ -439,28 +383,18 @@ export default async function BusinessProfilePage({
               </div>
             )}
 
-            {/* AEO / AI Search Direct Answer Q&A Section */}
-            <div className="bg-white rounded-2xl shadow-sm border border-navy/10 p-6 space-y-4">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">🤖</span>
-                <div>
-                  <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
-                    Frequently Asked Questions (AI &amp; Local Search)
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Direct answers for search engines and AI assistants
-                  </p>
-                </div>
-              </div>
-              <div className="space-y-3 pt-2">
-                {faqs.map((faq, idx) => (
-                  <div key={idx} className="border-b border-navy/5 pb-3 last:border-b-0 last:pb-0">
-                    <h4 className="text-sm font-bold text-navy mb-1">{faq.question}</h4>
-                    <p className="text-xs text-gray-600 leading-relaxed">{faq.answer}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <section className="bg-white rounded-2xl border border-navy/10 p-6 space-y-2">
+              <h2 className="text-base font-bold text-navy">About this listing</h2>
+              <p className="text-sm text-gray-600">
+                Directory details may come from public business records or be supplied by the business. Confirm hours, contact details and availability with the business.
+              </p>
+              <Link
+                href={`/contact?${new URLSearchParams({ listing: business.slug })}#report`}
+                className="inline-block text-sm font-semibold text-navy underline"
+              >
+                Report a listing correction
+              </Link>
+            </section>
           </div>
 
           {/* Right column: mini map + quick facts */}
@@ -490,8 +424,6 @@ export default async function BusinessProfilePage({
               </div>
             </div>
 
-            {/* Dynamic Ad Placement */}
-            <DynamicAdBanner placement="business_profile" />
 
             {/* Claim Listing Card */}
             <div className="bg-gradient-to-br from-navy/[0.03] via-amber-50/40 to-white rounded-2xl shadow-sm border border-amber-200/80 p-5 space-y-3.5">
@@ -525,8 +457,6 @@ export default async function BusinessProfilePage({
               </div>
             </div>
 
-            {/* Zotoz AI Visibility Audit Promo */}
-            <ZotozAuditBanner variant="card" businessName={business.name} />
 
             <div className="bg-white rounded-2xl shadow-sm border border-navy/10 p-6">
               <h3 className="text-sm font-bold text-navy uppercase tracking-wider mb-4">Quick Facts</h3>
@@ -540,20 +470,12 @@ export default async function BusinessProfilePage({
                   <span className="font-medium text-navy">{business.locality}</span>
                 </div>
                 <div className="flex justify-between text-sm border-b border-navy/5 pb-2 last:border-none last:pb-0">
-                  <span className="text-gray-600">Verified</span>
-                  <span className={`font-medium ${business.location_verified ? "text-green-600" : "text-gray-600"}`}>
-                    {business.location_verified ? "Yes" : "No"}
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm border-b border-navy/5 pb-2 last:border-none last:pb-0">
                   <span className="text-gray-600">Status</span>
                   <span className="font-medium text-navy">Approved</span>
                 </div>
               </div>
             </div>
 
-            {/* Sponsored Dhan Demat Card in Sidebar */}
-            <DhanDematBanner variant="card" />
           </div>
         </div>
 
@@ -595,13 +517,7 @@ export default async function BusinessProfilePage({
                     </p>
                   </div>
                   <div className="mt-3 pt-2 border-t border-navy/5 flex items-center justify-between text-xs">
-                    {rel.rating ? (
-                      <span className="text-amber-600 font-semibold flex items-center gap-1">
-                        ★ {rel.rating} ({rel.reviews_count || 1})
-                      </span>
-                    ) : (
-                      <span className="text-gray-400">Verified</span>
-                    )}
+                    <span className="text-gray-600">View details</span>
                     <span className="text-orange font-bold group-hover:translate-x-0.5 transition-transform">
                       →
                     </span>
@@ -612,10 +528,6 @@ export default async function BusinessProfilePage({
           </div>
         )}
 
-        {/* Bottom Full-Width Dhan Demat Banner */}
-        <div className="mt-12">
-          <DhanDematBanner variant="horizontal" />
-        </div>
       </div>
     </div>
   )

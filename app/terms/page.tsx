@@ -52,7 +52,7 @@ export default function TermsOfServicePage() {
         <section className="space-y-4">
           <h2 className="text-xl sm:text-2xl font-bold text-navy">4. Advertising &amp; Third-Party Links</h2>
           <p className="text-sm text-gray-700 leading-relaxed">
-            KatrajPune.com displays advertisements served by third-party advertising partners, including <strong>Google AdSense</strong>, as well as sponsored merchant cards and affiliate links. We do not endorse or assume liability for third-party products, services, or claims displayed in automated advertisements.
+            The Deals page contains affiliate links. Retailers set their own prices, availability, and purchase terms.
           </p>
         </section>
 

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next"
 import { Analytics } from "@vercel/analytics/react"
-import DhanTopBar from "@/components/ads/DhanTopBar"
 import FloatingWhatsAppButton from "@/components/support/FloatingWhatsAppButton"
 import "./tailwind.css"
 import SiteHeader from "@/components/navigation/SiteHeader"
@@ -21,11 +20,11 @@ export const metadata: Metadata = {
   },
   metadataBase: new URL("https://katrajpune.com"),
   title: {
-    default: "KatrajPune — Discover 1,440+ Local Businesses in Katraj, Pune",
+    default: "KatrajPune — Local Business Directory and Map for Katraj, Pune",
     template: "%s | KatrajPune",
   },
   description:
-    "Definitive hyperlocal search, business directory, and interactive map platform for Katraj, Pune. Explore 1,440+ listed restaurants, doctors, shops, schools, and services with WhatsApp contact, photos, and ratings.",
+    "Search local listings by category or neighbourhood, explore the map, and read practical guides to Katraj, Pune.",
   keywords: [
     "Katraj Pune",
     "Katraj business directory",
@@ -50,7 +49,7 @@ export const metadata: Metadata = {
     address: true,
   },
   openGraph: {
-    title: "KatrajPune — 1,440+ Local Businesses on Map & Directory",
+    title: "KatrajPune — Katraj Business Directory & Map",
     description:
       "Find groceries, restaurants, healthcare, schools, and essential services in Katraj, Pune on an interactive map and directory grid.",
     type: "website",
@@ -61,7 +60,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "KatrajPune — Katraj Business Directory & Interactive Map",
-    description: "1,440+ listed businesses in Katraj, Pune with WhatsApp contact and ratings.",
+    description: "Find local listings and practical neighbourhood guides in Katraj, Pune.",
   },
   alternates: {
     canonical: "https://katrajpune.com",
@@ -158,12 +157,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema) }}
         />
-        {/* Google AdSense */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9730255492246554"
-          crossOrigin="anonymous"
-        />
+        <meta name="google-adsense-account" content="ca-pub-9730255492246554" />
       </head>
       <body
         className="antialiased min-h-screen flex flex-col"
@@ -173,7 +167,6 @@ export default function RootLayout({
           color: "#10243A",
         }}
       >
-        <DhanTopBar />
         <SiteHeader />
         <div className="flex-1 flex flex-col relative w-full">
           {children}

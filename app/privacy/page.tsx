@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
             Our Core Privacy Commitment
           </h2>
           <p className="text-xs sm:text-sm text-gray-200 leading-relaxed">
-            KatrajPune (<strong>katrajpune.com</strong>) respects your privacy. We are committed to transparency in our data practices, cookie usage, and our partnership with certified advertising networks, including <strong>Google AdSense</strong>. This policy details how your information is handled when you browse our hyperlocal directory, view interactive maps, or submit business inquiries.
+            KatrajPune (<strong>katrajpune.com</strong>) respects your privacy. We are committed to transparency in our data practices, cookie usage, and how third-party services may handle information. This policy details how your information is handled when you browse our hyperlocal directory, view interactive maps, or submit business inquiries.
           </p>
         </div>
 
@@ -65,13 +65,13 @@ export default function PrivacyPolicyPage() {
           </h2>
           <div className="space-y-3 text-sm text-amber-900/90 leading-relaxed">
             <p>
-              KatrajPune uses <strong>Google AdSense</strong> to display advertisements to support the free operation of our directory and map services. Google's use of advertising cookies enables it and its partners to serve ads to our users based on their visits to our site and/or other sites on the Internet.
+              KatrajPune uses an AdSense verification tag while applying for approval. If Google ads are enabled in the future, third-party vendors including Google may use cookies to serve ads based on visits to this site or other websites. Shopping links may contain affiliate tracking.
             </p>
             <div className="bg-white p-4 rounded-xl border border-amber-200 space-y-2 text-xs text-gray-800">
-              <p className="font-bold text-navy text-sm">Key Advertising Disclosures Required by Google Policy:</p>
+              <p className="font-bold text-navy text-sm">Advertising controls</p>
               <ul className="space-y-1.5 list-disc list-inside">
-                <li>Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.</li>
-                <li>Google's use of advertising cookies enables it and its partners to serve ads based on your visit to KatrajPune.com and other sites on the Internet.</li>
+                <li>If Google ads are enabled, Google and its partners may use device identifiers, web beacons and IP addresses in addition to cookies.</li>
+                <li>See <a href="https://policies.google.com/technologies/partner-sites" className="underline">how Google uses data from partner sites</a>.</li>
                 <li>
                   Users may opt out of personalized advertising by visiting{" "}
                   <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline font-semibold">
@@ -95,7 +95,7 @@ export default function PrivacyPolicyPage() {
             <span>3. Cookies &amp; Web Beacons</span>
           </h2>
           <p className="text-sm text-gray-700 leading-relaxed">
-            Cookies are small text files stored on your device when you visit websites. KatrajPune uses cookies to understand user preferences, keep map view settings intact, measure analytics traffic, and deliver relevant advertisements via Google AdSense.
+            Cookies are small text files stored on your device when you visit websites. Third-party services, such as maps and affiliate retailers, may use cookies or similar technologies.
           </p>
           <p className="text-sm text-gray-700 leading-relaxed">
             You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent. However, if you disable cookies, some portions of the interactive map and search filters may function with reduced speed or convenience.

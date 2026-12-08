@@ -5,8 +5,6 @@ import Link from "next/link"
 import { getAllApprovedBusinesses } from "@/lib/data/businesses"
 import { CATEGORY_LABELS } from "@/types/business"
 import { getMarkerEmoji } from "@/lib/markers"
-import DhanDematBanner from "@/components/ads/DhanDematBanner"
-import AmazonBestsellers from "@/components/ads/AmazonBestsellers"
 
 export const dynamic = "force-dynamic"
 
@@ -135,8 +133,6 @@ export default async function CategoryPage({
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <p className="mb-6 text-sm text-gray-600">Browse {label.toLowerCase()} listings and compare addresses, map locations and available contact details. Confirm hours, services and availability directly with each business. Page {page} of {total}.</p>
-        {/* Sponsored Dhan Demat Banner */}
-        <DhanDematBanner variant="horizontal" className="mb-8" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {visible.map((biz) => {
             const photoUrl = biz.logo_url || (biz.photos && biz.photos.length > 0 ? biz.photos[0] : null)
@@ -217,15 +213,6 @@ export default async function CategoryPage({
         </div>
         <Pagination path={`/category/${params.slug}`} page={page} total={total} />
 
-        {/* Amazon Deals Section for Shopping Category */}
-        {params.slug === "shopping" && (
-          <div className="mt-14">
-            <AmazonBestsellers
-              title="Trending Amazon Shopping Bestsellers"
-              subtitle="Looking for electronics, study tools or home appliances with fast delivery in Katraj?"
-            />
-          </div>
-        )}
       </div>
     </div>
   )

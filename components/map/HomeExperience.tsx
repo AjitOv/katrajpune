@@ -8,8 +8,6 @@ import BusinessCard from "@/components/map/BusinessCard"
 import { Business } from "@/types/business"
 import LocalityFilter from "@/components/search/LocalityFilter"
 import DirectoryGrid from "@/components/directory/DirectoryGrid"
-import DynamicAdBanner from "@/components/ads/DynamicAdBanner"
-import ZotozAuditBanner from "@/components/promo/ZotozAuditBanner"
 
 const KATRAJ_CENTER = [73.8456, 18.4593] as [number, number]
 
@@ -205,7 +203,7 @@ function MapPage() {
               <div>
                 <h2 className="text-2xl font-black text-navy">Katraj Business Directory</h2>
                 <p className="text-xs text-gray-500">
-                  Browsing local businesses across Katraj, Pune with ratings, WhatsApp & photos
+                  Find addresses, map pins and available contact details for businesses around Katraj.
                 </p>
               </div>
               <button
@@ -215,10 +213,6 @@ function MapPage() {
                 <span>🗺️</span> Switch to Full Map
               </button>
             </div>
-          </div>
-          <div className="max-w-7xl mx-auto px-4 mb-4 space-y-3">
-            <DynamicAdBanner placement="homepage_promo" />
-            <ZotozAuditBanner variant="compact" />
           </div>
           <DirectoryGrid
             businesses={allBusinesses}
