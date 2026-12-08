@@ -41,6 +41,7 @@ export default function SiteFooter() {
             <ul className="space-y-2 text-gray-600">
               <li><Link href="/directory" className="hover:text-orange transition-colors">Directory Grid</Link></li>
               <li><Link href="/" className="hover:text-orange transition-colors">3D Vector Map</Link></li>
+              <li><Link href="/pulse" className="hover:text-orange transition-colors font-semibold text-navy">Katraj Daily Pulse</Link></li>
               <li><Link href="/deals" className="hover:text-orange transition-colors">Local Deals &amp; Offers</Link></li>
               <li><Link href="/browse" className="hover:text-orange transition-colors">Browse All Categories</Link></li>
               <li><Link href="/locality/katraj-chowk" className="hover:text-orange transition-colors">Katraj Chowk Listings</Link></li>

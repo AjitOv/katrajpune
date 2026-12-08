@@ -783,6 +783,10 @@ body {
   grid-column: span 2 / span 2;
 }
 
+.col-span-full {
+  grid-column: 1 / -1;
+}
+
 .mx-2 {
   margin-left: 0.5rem;
   margin-right: 0.5rem;
@@ -1790,9 +1794,22 @@ body {
   border-color: rgb(239 68 68 / 0.3);
 }
 
+.border-rose-100 {
+  --tw-border-opacity: 1;
+  border-color: rgb(255 228 230 / var(--tw-border-opacity, 1));
+}
+
 .border-rose-200 {
   --tw-border-opacity: 1;
   border-color: rgb(254 205 211 / var(--tw-border-opacity, 1));
+}
+
+.border-rose-200\/60 {
+  border-color: rgb(254 205 211 / 0.6);
+}
+
+.border-rose-200\/80 {
+  border-color: rgb(254 205 211 / 0.8);
 }
 
 .border-white {
@@ -1928,6 +1945,14 @@ body {
 .bg-gray-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
+}
+
+.bg-gray-50\/50 {
+  background-color: rgb(249 250 251 / 0.5);
+}
+
+.bg-gray-50\/60 {
+  background-color: rgb(249 250 251 / 0.6);
 }
 
 .bg-green-50 {
@@ -2186,6 +2211,12 @@ body {
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
 }
 
+.from-rose-50 {
+  --tw-gradient-from: #fff1f2 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(255 241 242 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
 .via-\[\#10243A\] {
   --tw-gradient-to: rgb(16 36 58 / 0)  var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), #10243A var(--tw-gradient-via-position), var(--tw-gradient-to);
@@ -2228,6 +2259,10 @@ body {
 
 .to-\[\#17324F\] {
   --tw-gradient-to: #17324F var(--tw-gradient-to-position);
+}
+
+.to-amber-50\/40 {
+  --tw-gradient-to: rgb(255 251 235 / 0.4) var(--tw-gradient-to-position);
 }
 
 .to-amber-500 {
@@ -2501,6 +2536,10 @@ body {
 
 .pb-4 {
   padding-bottom: 1rem;
+}
+
+.pb-5 {
+  padding-bottom: 1.25rem;
 }
 
 .pb-6 {
@@ -3596,6 +3635,11 @@ body {
 .hover\:bg-rose-700:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(190 18 60 / var(--tw-bg-opacity, 1));
+}
+
+.hover\:bg-white:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
 }
 
 .hover\:bg-white\/10:hover {
