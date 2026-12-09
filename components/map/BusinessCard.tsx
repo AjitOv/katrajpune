@@ -3,6 +3,7 @@
 import { Business } from "@/types/business"
 import { CATEGORY_COLORS } from "@/types/business"
 import Link from "next/link"
+import BusinessImage from "@/components/ui/BusinessImage"
 
 interface BusinessCardProps {
   business: Business
@@ -48,21 +49,14 @@ export default function BusinessCard({ business, onClose }: BusinessCardProps) {
         aria-modal="true"
       >
         {/* Header image / gradient */}
-        <div className="relative h-40 overflow-hidden">
-          {displayImage ? (
-            <img
-              src={displayImage}
-              alt={business.name}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div
-              className="w-full h-full flex items-center justify-center"
-              style={{ background: `linear-gradient(135deg, #10243A 0%, ${categoryColor} 100%)` }}
-            >
-              <span className="text-5xl drop-shadow-md">{emoji}</span>
-            </div>
-          )}
+        <div className="relative h-40 overflow-hidden bg-gray-100">
+          <BusinessImage
+            src={displayImage}
+            alt={business.name}
+            category={business.category}
+            loading="eager"
+            className="w-full h-full object-cover"
+          />
           {/* Close button */}
           <button
             onClick={onClose}

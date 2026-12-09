@@ -5,6 +5,7 @@ import Link from "next/link"
 import { getAllApprovedBusinesses } from "@/lib/data/businesses"
 import { getMarkerEmoji } from "@/lib/markers"
 import DhanDematBanner from "@/components/ads/DhanDematBanner"
+import BusinessImage from "@/components/ui/BusinessImage"
 
 export const dynamic = "force-dynamic"
 
@@ -141,19 +142,12 @@ export default async function LocalityPage({
                 className="bg-white rounded-2xl border border-navy/10 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group"
               >
                 <div className="h-44 bg-gray-100 relative overflow-hidden">
-                  {photoUrl ? (
-                    <img
-                      loading="lazy"
-                      decoding="async"
-                      src={photoUrl}
-                      alt={biz.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-navy text-white text-4xl">
-                      {getMarkerEmoji(biz.category)}
-                    </div>
-                  )}
+                  <BusinessImage
+                    src={photoUrl}
+                    alt={biz.name}
+                    category={biz.category}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
 
                   {biz.rating && (
                     <div className="absolute top-3 right-3">

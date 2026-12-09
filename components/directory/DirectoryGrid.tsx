@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Business } from "@/types/business"
 import { BUSINESS_CATEGORIES } from "@/lib/maplibre"
 import DhanDematBanner from "@/components/ads/DhanDematBanner"
+import BusinessImage from "@/components/ui/BusinessImage"
 
 interface DirectoryGridProps {
   businesses: Business[]
@@ -260,22 +261,12 @@ export default function DirectoryGrid({
                 >
                 {/* Photo & badges container */}
                 <div className="relative h-44 overflow-hidden bg-gray-100">
-                  {photoUrl ? (
-                    <img
-                      src={photoUrl}
-                      alt={biz.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div
-                      className="w-full h-full flex items-center justify-center"
-                      style={{
-                        background: `linear-gradient(135deg, #10243A 0%, ${catColor} 100%)`,
-                      }}
-                    >
-                      <span className="text-5xl">{emoji}</span>
-                    </div>
-                  )}
+                  <BusinessImage
+                    src={photoUrl}
+                    alt={biz.name}
+                    category={biz.category}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
 
                   {/* Gradient overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />

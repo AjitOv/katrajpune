@@ -7,6 +7,7 @@ import { getMarkerEmoji } from "@/lib/markers"
 import DhanDematBanner from "@/components/ads/DhanDematBanner"
 import DynamicAdBanner from "@/components/ads/DynamicAdBanner"
 import ZotozAuditBanner from "@/components/promo/ZotozAuditBanner"
+import BusinessImage from "@/components/ui/BusinessImage"
 
 export const dynamic = "force-dynamic"
 
@@ -214,18 +215,14 @@ export default async function BusinessProfilePage({
       {(() => {
         const heroImage = business.logo_url || (business.photos && business.photos.length > 0 ? business.photos[0] : null)
         return (
-          <header className="relative h-64 overflow-hidden">
-            {heroImage ? (
-              <img
-                src={heroImage}
-                alt={business.name}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-navy to-blue flex items-center justify-center">
-                <span className="text-6xl">{getMarkerEmoji(business.category)}</span>
-              </div>
-            )}
+          <header className="relative h-64 sm:h-80 overflow-hidden bg-navy">
+            <BusinessImage
+              src={heroImage}
+              alt={business.name}
+              category={business.category}
+              loading="eager"
+              className="w-full h-full object-cover"
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
             <div className="absolute bottom-6 left-6 right-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 backdrop-blur text-sm font-bold uppercase tracking-wider" style={{ backgroundColor: categoryColor + "20", color: categoryColor }}>
@@ -425,14 +422,14 @@ export default async function BusinessProfilePage({
             {business.photos && business.photos.length > 0 && (
               <div className="bg-white rounded-2xl shadow-sm border border-navy/10 p-6">
                 <h3 className="text-sm font-bold text-navy uppercase tracking-wider mb-4">Photos</h3>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {business.photos.map((photo: string, i: number) => (
-                    <img
+                    <BusinessImage
                       key={i}
-                      loading="lazy"
                       src={photo}
-                      alt={business.name}
-                      className="w-full h-32 object-cover rounded-xl"
+                      alt={`${business.name} photo ${i + 1}`}
+                      category={business.category}
+                      className="w-full h-36 object-cover rounded-xl"
                     />
                   ))}
                 </div>
