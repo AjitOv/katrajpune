@@ -55,6 +55,7 @@ export default function BusinessCard({ business, onClose }: BusinessCardProps) {
             <ListingPhoto
               src={displayImage}
               name={business.name}
+              category={business.category}
               className="w-full h-32 object-cover"
             />
           ) : (

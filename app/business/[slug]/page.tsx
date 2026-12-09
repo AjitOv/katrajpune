@@ -183,7 +183,7 @@ export default async function BusinessProfilePage({
           {/* Left column: Business details card */}
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white rounded-2xl shadow-sm border border-navy/10 overflow-hidden">
-              {heroImage && <ListingPhoto src={heroImage} name={business.name} className="max-h-72 w-full object-cover" />}
+              {heroImage && <ListingPhoto src={heroImage} name={business.name} category={business.category} className="max-h-72 w-full object-cover" />}
               <div className="p-6">
                 <div className="flex items-start justify-between gap-4 mb-2">
                   <h1 className="text-2xl font-bold text-navy leading-tight">{business.name}</h1>

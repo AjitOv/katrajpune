@@ -265,7 +265,7 @@ export default function DirectoryGrid({ businesses, onViewOnMap }: DirectoryGrid
             mapParams.set("lat", String(biz.latitude))
             mapParams.set("lng", String(biz.longitude))
             return <article key={biz.slug} className="flex flex-col overflow-hidden rounded-xl border border-navy/15 bg-white">
-              {biz.photo && <ListingPhoto src={biz.photo} name={biz.name} className="h-40 w-full object-cover" />}
+              {biz.photo && <ListingPhoto src={biz.photo} name={biz.name} category={biz.category} className="h-40 w-full object-cover" />}
               <div className="flex flex-1 flex-col p-5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">{biz.category.replace(/_/g, " ")}</p>
                 <h2 className="mt-2 text-lg font-bold leading-tight text-navy">

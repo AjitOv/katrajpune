@@ -138,7 +138,7 @@ export default async function LocalityPage({
                 key={biz.slug}
                 className="bg-white rounded-2xl border border-navy/10 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group"
               >
-                {photoUrl && <ListingPhoto src={photoUrl} name={biz.name} className="h-40 w-full object-cover" />}
+                {photoUrl && <ListingPhoto src={photoUrl} name={biz.name} category={biz.category} className="h-40 w-full object-cover" />}
                 <div className="p-4 flex-1 flex flex-col justify-between">
                   <div>
                     <h3 className="text-base font-bold text-navy group-hover:text-blue transition-colors mb-1">
