@@ -47,12 +47,44 @@ async function syncToSupabase(slug: string, logoUrl: string, photos: string[]) {
   })
 }
 
+async function launchBrowser(): Promise<Browser> {
+  return puppeteer.launch({
+    executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    headless: true,
+    args: [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu",
+      "--disable-extensions",
+      "--no-first-run",
+    ],
+  })
+}
+
 async function createFreshPage(browser: Browser): Promise<Page> {
   const page = await browser.newPage()
   await page.setViewport({ width: 1280, height: 800 })
   await page.setUserAgent(
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
   )
+  // Block heavy map tiles & fonts so Chrome doesn't OOM / crash
+  await page.setRequestInterception(true)
+  page.on("request", (req) => {
+    const url = req.url()
+    const type = req.resourceType()
+    if (
+      type === "font" ||
+      type === "media" ||
+      url.includes("/maps/vt") ||
+      url.includes("khms") ||
+      url.includes("ggpht.com")
+    ) {
+      req.abort().catch(() => {})
+    } else {
+      req.continue().catch(() => {})
+    }
+  })
   return page
 }
 
@@ -74,17 +106,7 @@ async function run() {
   console.log(`📸 Found ${targets.length} businesses using fallback/stock photos.`)
   console.log(`🚀 Processing batch of ${Math.min(limit, targets.length)} businesses via Google Maps...\n`)
 
-  const browser = await puppeteer.launch({
-    executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    headless: true,
-    args: [
-      "--no-sandbox",
-      "--disable-setuid-sandbox",
-      "--disable-dev-shm-usage",
-      "--disable-gpu",
-    ],
-  })
-
+  let browser = await launchBrowser()
   let page = await createFreshPage(browser)
   let updated = 0
   const batch = targets.slice(0, limit)
@@ -94,13 +116,19 @@ async function run() {
     const query = encodeURIComponent(`${biz.name} ${biz.locality || "Katraj"} Pune`)
     const searchUrl = `https://www.google.com/maps/search/${query}`
 
-    // Recycle tab every 15 businesses to prevent memory bloat / detached frames
-    if (i > 0 && i % 15 === 0) {
-      await page.close().catch(() => {})
+    // Recycle browser every 20 businesses to keep RAM & /tmp clean
+    if (i > 0 && i % 20 === 0) {
+      await browser.close().catch(() => {})
+      browser = await launchBrowser()
       page = await createFreshPage(browser)
     }
 
     try {
+      if (!browser.connected) {
+        browser = await launchBrowser()
+        page = await createFreshPage(browser)
+      }
+
       await page.goto(searchUrl, { waitUntil: "domcontentloaded", timeout: 25000 })
       await sleep(2500)
 
@@ -121,28 +149,26 @@ async function run() {
         biz.logo_url = hdPhotos[0]
         biz.photos = hdPhotos
         await syncToSupabase(biz.slug, biz.logo_url, biz.photos)
+        fs.writeFileSync(DATA_FILE, JSON.stringify(businesses, null, 2), "utf-8")
         updated++
         console.log(`[${i + 1}/${batch.length}] ✅ ${biz.name} -> ${hdPhotos.length} HD photo(s)`)
       } else {
         console.log(`[${i + 1}/${batch.length}] ⏭️ ${biz.name} -> no Google photo found`)
       }
 
-      if ((i + 1) % 10 === 0) {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(businesses, null, 2), "utf-8")
-      }
-      await sleep(1000)
+      await sleep(800)
     } catch (err: any) {
       const msg = err?.message || "timeout"
       console.log(`[${i + 1}/${batch.length}] ⚠️ ${biz.name}: ${msg}`)
-      if (msg.includes("detached") || msg.includes("Target closed") || msg.includes("Session closed")) {
-        await page.close().catch(() => {})
-        page = await createFreshPage(browser)
-      }
+      // Full browser relaunch on any crash/detach
+      await browser.close().catch(() => {})
+      browser = await launchBrowser()
+      page = await createFreshPage(browser)
     }
   }
 
   fs.writeFileSync(DATA_FILE, JSON.stringify(businesses, null, 2), "utf-8")
-  await browser.close()
+  await browser.close().catch(() => {})
   console.log(`\n🎉 Done! Updated ${updated} businesses with real HD Google Maps photos.`)
 }
 
