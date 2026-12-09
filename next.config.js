@@ -1,9 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  async redirects() {
-    return [{ source: "/llms-full.txt", destination: "/directory", permanent: true }]
-  },
   // maplibre-gl is an ESM package — transpile it so webpack can handle it correctly
   transpilePackages: ["maplibre-gl"],
   images: {

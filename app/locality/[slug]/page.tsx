@@ -1,10 +1,10 @@
-import ListingPhoto from "@/components/directory/ListingPhoto"
-import { directoryListing } from "@/lib/directory"
 import { PAGE_SIZE, pageNumber, pagePath, localitySlug, jsonLd } from "@/lib/seo"
 import Pagination from "@/components/seo/Pagination"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import { getAllApprovedBusinesses } from "@/lib/data/businesses"
+import { getMarkerEmoji } from "@/lib/markers"
+import DhanDematBanner from "@/components/ads/DhanDematBanner"
 
 export const dynamic = "force-dynamic"
 
@@ -18,7 +18,7 @@ export async function generateMetadata({ params, searchParams }: { params: { slu
 
   return {
     title: `${decoded}, Pune — Local Businesses${page > 1 ? ` — Page ${page}` : ""}`,
-    description: `Find ${businesses.length} businesses in ${decoded}, Pune. Browse local shops and services, compare addresses and get directions.`,
+    description: `Discover ${businesses.length} local businesses in ${decoded}, Katraj, Pune with WhatsApp contact, ratings, and map locations.`,
     openGraph: {
       title: `${decoded}, Pune — Local Businesses${page > 1 ? ` — Page ${page}` : ""}`,
       description: `Find listed businesses in ${decoded}, Katraj, Pune on an interactive map.`,
@@ -130,19 +130,50 @@ export default async function LocalityPage({
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <p className="mb-6 text-sm text-gray-600">Browse {decoded} listings and compare addresses, map locations and available contact details. Confirm hours, services and availability directly with each business. Page {page} of {total}.</p>
+        {/* Sponsored Dhan Demat Banner */}
+        <DhanDematBanner variant="horizontal" className="mb-8" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {visible.map((biz) => {
-            const photoUrl = directoryListing(biz).photo
+            const photoUrl = biz.logo_url || (biz.photos && biz.photos.length > 0 ? biz.photos[0] : null)
             return (
               <div
                 key={biz.slug}
                 className="bg-white rounded-2xl border border-navy/10 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group"
               >
-                {photoUrl && <ListingPhoto src={photoUrl} name={biz.name} category={biz.category} className="h-40 w-full object-cover" />}
+                <div className="h-44 bg-gray-100 relative overflow-hidden">
+                  {photoUrl ? (
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={photoUrl}
+                      alt={biz.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-navy text-white text-4xl">
+                      {getMarkerEmoji(biz.category)}
+                    </div>
+                  )}
+
+                  {biz.rating && (
+                    <div className="absolute top-3 right-3">
+                      <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500 text-white shadow-sm">
+                        ★ {biz.rating.toFixed(1)}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="absolute bottom-3 left-3">
+                    <span className="px-2 py-0.5 bg-white/90 backdrop-blur-md rounded-full text-[10px] font-bold text-navy uppercase">
+                      {biz.category.replace(/_/g, " ")}
+                    </span>
+                  </div>
+                </div>
+
                 <div className="p-4 flex-1 flex flex-col justify-between">
                   <div>
                     <h3 className="text-base font-bold text-navy group-hover:text-blue transition-colors mb-1">
-                      <Link href={`/business/${biz.slug}`}>{biz.name}</Link>
+                      {biz.name}
                     </h3>
                     <p className="text-xs text-gray-500 line-clamp-2 mb-2">{biz.address}</p>
                     {biz.description && (

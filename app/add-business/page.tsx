@@ -16,6 +16,7 @@ import {
   Clock,
   Sparkles,
 } from "lucide-react"
+import DhanDematBanner from "@/components/ads/DhanDematBanner"
 import BrandLogo from "@/components/brand/BrandLogo"
 import { SITE_CONFIG, getContextualWhatsAppUrl } from "@/lib/config"
 
@@ -250,6 +251,8 @@ export default function AddBusinessListingPage() {
               </Link>
             </div>
 
+            {/* Sponsored Dhan Ad Card */}
+            <DhanDematBanner variant="card" />
           </div>
 
           {/* Right: Business Details Form */}
@@ -461,6 +464,10 @@ export default function AddBusinessListingPage() {
           </div>
         </div>
 
+        {/* Bottom Banner */}
+        <div className="mt-12">
+          <DhanDematBanner variant="horizontal" />
+        </div>
       </main>
     </div>
   )

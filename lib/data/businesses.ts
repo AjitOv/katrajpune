@@ -3,27 +3,6 @@ import path from "path"
 import { createClient } from "@supabase/supabase-js"
 import { Business } from "@/types/business"
 
-import { reviewedListings } from "./reviewed"
-
-function toPublicBusiness(business: Business): Business {
-  const ownerSubmitted = business.geocoding_source === "owner_submission"
-  return {
-    ...business,
-    description: ownerSubmitted ? business.description : null,
-    phone: ownerSubmitted ? business.phone : null,
-    opening_hours: ownerSubmitted ? business.opening_hours : null,
-    whatsapp: ownerSubmitted ? business.whatsapp : null,
-    logo_url: ownerSubmitted ? business.logo_url : null,
-    photos: ownerSubmitted ? business.photos : [],
-    location_verified: ownerSubmitted && business.location_verified,
-    rating: null,
-    reviews_count: 0,
-    latitude: Number(business.latitude),
-    longitude: Number(business.longitude),
-    ...reviewedListings[business.slug]?.details,
-  }
-}
-
 function getPublicSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -52,7 +31,7 @@ export async function getAllApprovedBusinesses(): Promise<Business[]> {
   try {
     const supabase = getPublicSupabase()
     if (!supabase) return getLocalBusinesses()
-
+    
     const fetchAll = async () => {
       const rows: any[] = []
       for (let offset = 0; ; offset += 1000) {
@@ -70,7 +49,13 @@ export async function getAllApprovedBusinesses(): Promise<Business[]> {
     }
 
     const rows = await withTimeout(fetchAll(), 4000)
-    return rows.map(toPublicBusiness)
+    return rows.map((b: any) => ({
+      ...b,
+      rating: b.rating ? Number(b.rating) : null,
+      reviews_count: Number(b.reviews_count || 0),
+      latitude: Number(b.latitude),
+      longitude: Number(b.longitude),
+    }))
   } catch (err) {
     console.warn("Supabase fetch failed, falling back to local dataset:", err)
   }
@@ -91,8 +76,8 @@ export function getLocalBusinesses(): Business[] {
       }
       lastMtime = stats.mtimeMs
       const raw = fs.readFileSync(filePath, "utf-8")
-      const parsed: Array<Partial<Business> & Pick<Business, "slug" | "name" | "category">> = JSON.parse(raw)
-      cachedBusinesses = parsed.filter((item) => !item.status || item.status === "approved").map((item, index) => ({
+      const parsed = JSON.parse(raw)
+      cachedBusinesses = parsed.filter((item: any) => !item.status || item.status === "approved").map((item: any, index: number) => ({
         id: item.id || `local-${index + 1}`,
         slug: item.slug,
         name: item.name,
@@ -120,8 +105,8 @@ export function getLocalBusinesses(): Business[] {
         approved_by: null,
         created_at: new Date().toISOString(),
         updated_at: item.updated_at || "",
-      })).map(toPublicBusiness)
-      return cachedBusinesses
+      }))
+      return cachedBusinesses!
     }
   } catch (err) {
     console.error("Failed to load local businesses:", err)
@@ -142,10 +127,18 @@ export async function getBusinessBySlug(slug: string): Promise<Business | null> 
         .select("*")
         .eq("slug", slug)
         .eq("status", "approved")
-        .maybeSingle()
+        .single()
     )
 
-    if (!error) return data ? toPublicBusiness(data) : null
+    if (!error && data) {
+      return {
+        ...data,
+        rating: data.rating ? Number(data.rating) : null,
+        reviews_count: data.reviews_count ? Number(data.reviews_count) : 0,
+        latitude: Number(data.latitude),
+        longitude: Number(data.longitude),
+      }
+    }
   } catch (err) {
     // network or supabase not available, fallback
   }
@@ -195,8 +188,14 @@ export async function fetchBusinessesInBounds({
       .order("name")
       .range(offset, offset + limit - 1)
 
-    if (!error && data) {
-      return data.map(toPublicBusiness)
+    if (!error && data && data.length > 0) {
+      return data.map((b: any) => ({
+        ...b,
+        rating: b.rating ? Number(b.rating) : null,
+        reviews_count: b.reviews_count ? Number(b.reviews_count) : 0,
+        latitude: Number(b.latitude),
+        longitude: Number(b.longitude),
+      }))
     }
   } catch (err) {
     // fallback to local
@@ -252,8 +251,14 @@ export async function searchBusinessesList({
       .order("name")
       .range(offset, offset + limit - 1)
 
-    if (!error && data) {
-      return data.map(toPublicBusiness)
+    if (!error && data && data.length > 0) {
+      return data.map((b: any) => ({
+        ...b,
+        rating: b.rating ? Number(b.rating) : null,
+        reviews_count: b.reviews_count ? Number(b.reviews_count) : 0,
+        latitude: Number(b.latitude),
+        longitude: Number(b.longitude),
+      }))
     }
   } catch (err) {
     // fallback

@@ -2,8 +2,6 @@
 
 import { Business } from "@/types/business"
 import { CATEGORY_COLORS } from "@/types/business"
-import ListingPhoto from "@/components/directory/ListingPhoto"
-import { directoryListing, mapQuery } from "@/lib/directory"
 import Link from "next/link"
 
 interface BusinessCardProps {
@@ -28,12 +26,12 @@ export default function BusinessCard({ business, onClose }: BusinessCardProps) {
 
   const openingHours = (business.opening_hours as Record<string, string> | null) || {}
   const currentDay = new Date()
-    .toLocaleDateString("en-US", { weekday: "short", timeZone: "Asia/Kolkata" })
+    .toLocaleDateString("en-US", { weekday: "long" })
     .toLowerCase()
   const todayHours = openingHours[currentDay]
   const isOpen = todayHours && todayHours !== "closed"
 
-  const displayImage = directoryListing(business).photo
+  const displayImage = business.logo_url || (business.photos && business.photos.length > 0 ? business.photos[0] : null)
 
   return (
     <>
@@ -50,20 +48,19 @@ export default function BusinessCard({ business, onClose }: BusinessCardProps) {
         aria-modal="true"
       >
         {/* Header image / gradient */}
-        <div className="relative overflow-hidden">
+        <div className="relative h-40 overflow-hidden">
           {displayImage ? (
-            <ListingPhoto
+            <img
               src={displayImage}
-              name={business.name}
-              category={business.category}
-              className="w-full h-32 object-cover"
+              alt={business.name}
+              className="w-full h-full object-cover"
             />
           ) : (
             <div
-              className="w-full h-12 flex items-center justify-start px-4"
+              className="w-full h-full flex items-center justify-center"
               style={{ background: `linear-gradient(135deg, #10243A 0%, ${categoryColor} 100%)` }}
             >
-              <span className="text-xl">{emoji}</span>
+              <span className="text-5xl drop-shadow-md">{emoji}</span>
             </div>
           )}
           {/* Close button */}
@@ -85,7 +82,7 @@ export default function BusinessCard({ business, onClose }: BusinessCardProps) {
                 }`}
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-white animate-pulse" : "bg-white/50"}`} />
-                {isOpen ? `Today · ${todayHours}` : "Closed today"}
+                {isOpen ? `Open · ${todayHours}` : "Closed today"}
               </span>
             </div>
           )}
@@ -149,7 +146,7 @@ export default function BusinessCard({ business, onClose }: BusinessCardProps) {
             )}
             {!business.phone && !business.whatsapp && (
               <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${mapQuery(business)}`}
+                href={`https://www.google.com/maps/dir/?api=1&destination=${business.latitude},${business.longitude}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 py-2 text-white text-sm font-semibold rounded-xl text-center transition-opacity hover:opacity-90"
@@ -166,7 +163,14 @@ export default function BusinessCard({ business, onClose }: BusinessCardProps) {
             </Link>
           </div>
 
-
+          <div className="mt-2.5 text-center">
+            <Link
+              href={`/claim?slug=${business.slug}`}
+              className="text-[10px] text-gray-400 hover:text-orange font-medium transition-colors"
+            >
+              Own this business? Claim &amp; verify for ₹350 →
+            </Link>
+          </div>
         </div>
       </div>
     </>

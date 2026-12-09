@@ -14,6 +14,7 @@ import {
   Clock,
   MessageCircle,
 } from "lucide-react"
+import DhanDematBanner from "@/components/ads/DhanDematBanner"
 import BrandLogo from "@/components/brand/BrandLogo"
 import { SITE_CONFIG, getContextualWhatsAppUrl } from "@/lib/config"
 
@@ -350,7 +351,7 @@ function ClaimListingContent() {
                   Verified Local Commerce Partner
                 </h4>
                 <p className="text-[11px] text-gray-300 leading-relaxed">
-                  Keep your listing details current for local residents and students.
+                  Join 1,444+ verified Katraj businesses connecting with local residents and students daily.
                 </p>
               </div>
             </div>
@@ -395,9 +396,15 @@ function ClaimListingContent() {
               </div>
             </div>
 
+            {/* Sponsored Dhan Ad Card */}
+            <DhanDematBanner variant="card" />
           </div>
         </div>
 
+        {/* Bottom Horizontal Dhan Banner */}
+        <div className="mt-12">
+          <DhanDematBanner variant="horizontal" />
+        </div>
       </main>
     </div>
   )

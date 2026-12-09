@@ -9,7 +9,6 @@ import BrandLogo from "@/components/brand/BrandLogo"
 const links = [
   { href: "/", label: "Map" },
   { href: "/directory", label: "Directory" },
-  { href: "/pulse", label: "Daily Pulse" },
   { href: "/guides", label: "Guides" },
   { href: "/deals", label: "Deals" },
   { href: "/free-ai-audit", label: "Free AI audit" },

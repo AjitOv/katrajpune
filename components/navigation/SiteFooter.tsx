@@ -13,7 +13,7 @@ export default function SiteFooter() {
               <BrandLogo />
             </Link>
             <p className="text-xs text-gray-600 leading-relaxed max-w-sm">
-              KatrajPune.com is the community directory, search engine, and 3D interactive map for Katraj, Pune (PIN 411046). Find business listings by neighbourhood, explore the map, and read practical local guides.
+              KatrajPune.com is the community directory, search engine, and 3D interactive map for Katraj, Pune (PIN 411046). Indexing verified businesses, clinics, restaurants, transit hubs, and essential local services.
             </p>
             <div className="text-xs text-gray-500 space-y-1">
               <p className="flex items-center gap-1.5">
@@ -41,7 +41,6 @@ export default function SiteFooter() {
             <ul className="space-y-2 text-gray-600">
               <li><Link href="/directory" className="hover:text-orange transition-colors">Directory Grid</Link></li>
               <li><Link href="/" className="hover:text-orange transition-colors">3D Vector Map</Link></li>
-              <li><Link href="/pulse" className="hover:text-orange transition-colors font-semibold text-navy">Katraj Daily Pulse</Link></li>
               <li><Link href="/deals" className="hover:text-orange transition-colors">Local Deals &amp; Offers</Link></li>
               <li><Link href="/browse" className="hover:text-orange transition-colors">Browse All Categories</Link></li>
               <li><Link href="/locality/katraj-chowk" className="hover:text-orange transition-colors">Katraj Chowk Listings</Link></li>
@@ -54,11 +53,11 @@ export default function SiteFooter() {
             <p className="font-bold text-navy uppercase tracking-wider text-[11px]">Katraj City Guides</p>
             <ul className="space-y-2 text-gray-600">
               <li><Link href="/guides" className="hover:text-orange transition-colors font-bold text-navy">All Local Guides →</Link></li>
-              <li><Link href="/guides/rajiv-gandhi-zoo-katraj-guide" className="hover:text-orange transition-colors">Visiting Katraj Zoo</Link></li>
-              <li><Link href="/guides/best-misal-in-katraj" className="hover:text-orange transition-colors">Finding Misal in Katraj</Link></li>
-              <li><Link href="/guides/katraj-bus-depot-pmpml-transit-guide" className="hover:text-orange transition-colors">Planning a PMPML Trip</Link></li>
+              <li><Link href="/guides/rajiv-gandhi-zoo-katraj-guide" className="hover:text-orange transition-colors">Katraj Zoo &amp; Safari Guide</Link></li>
+              <li><Link href="/guides/best-misal-in-katraj" className="hover:text-orange transition-colors">Top 10 Misal Spots</Link></li>
+              <li><Link href="/guides/katraj-bus-depot-pmpml-transit-guide" className="hover:text-orange transition-colors">PMPML Bus Depot Routes</Link></li>
               <li><Link href="/guides/student-living-guide-bharati-vidyapeeth-katraj" className="hover:text-orange transition-colors">Student Living &amp; Mess Guide</Link></li>
-              <li><Link href="/guides/emergency-medicals-hospitals-katraj" className="hover:text-orange transition-colors">Emergency Contacts</Link></li>
+              <li><Link href="/guides/emergency-medicals-hospitals-katraj" className="hover:text-orange transition-colors">24/7 Medicals &amp; Emergency</Link></li>
             </ul>
           </div>
 
@@ -85,14 +84,14 @@ export default function SiteFooter() {
               <Link href="/guides" className="hover:text-navy underline">Editorial Guides</Link>
             </div>
             <p className="text-gray-400 text-[11px]">
-              © 2026 KatrajPune.com. Katraj business directory and local guides.
+              © 2026 KatrajPune.com. Verified Hyperlocal Platform for Katraj, Pune.
             </p>
           </div>
 
           {/* Explicit Google AdSense Publisher & Editorial Disclosure */}
           <div className="p-3.5 bg-gray-50 rounded-xl border border-navy/5 text-[11px] text-gray-500 leading-relaxed">
             <p>
-              <strong>Publisher &amp; Advertising Disclosure:</strong> KatrajPune.com is an independent community directory and map service. The Deals page contains affiliate links. Learn how browsing and third-party services use data in our <Link href="/privacy" className="underline">Privacy Policy</Link>.
+              <strong>Publisher &amp; Advertising Disclosure:</strong> KatrajPune.com is an independent community directory and map service. This website displays commercial advertisements served by Google AdSense and third-party advertising networks. We use cookies and data analytics to optimize user navigation and serve personalized advertisements. For advertising opt-outs, please visit Google Ad Settings or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="underline">aboutads.info</a>. All trademarks, business logos, and brand names belong to their respective owners.
             </p>
           </div>
         </div>

@@ -15,17 +15,17 @@ import { createThreeJsLandmarkLayer } from "@/lib/threeLayer"
 interface MapContainerProps {
   initialCenter: [number, number]
   initialZoom: number
-  businesses: Business[]
+  activeCategory: string | null
   onMarkerClick: (business: Business) => void
 }
 
 export default function MapContainer({
   initialCenter,
   initialZoom,
-  businesses: allBusinesses,
+  activeCategory,
   onMarkerClick,
 }: MapContainerProps) {
-  const [viewportVersion, setViewportVersion] = useState(0)
+  const [allBusinesses, setAllBusinesses] = useState<Business[]>([])
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null)
   const [is3DMode, setIs3DMode] = useState(false)
   const [isDroneOrbiting, setIsDroneOrbiting] = useState(false)
@@ -36,6 +36,22 @@ export default function MapContainer({
   const maplibreRef = useRef<any>(null)
   const threeLayerRef = useRef<any>(null)
   const orbitFrameRef = useRef<number | null>(null)
+
+  const fetchBusinesses = useCallback(async () => {
+    if (!mapRef.current) return
+    const bounds = mapRef.current.getBounds()
+    try {
+      const res = await fetch(
+        `/api/businesses/bounds?west=${bounds.getWest()}&south=${bounds.getSouth()}&east=${bounds.getEast()}&north=${bounds.getNorth()}${
+          activeCategory && activeCategory !== "all" ? `&category=${activeCategory}` : ""
+        }&limit=2000`
+      )
+      const data = await res.json()
+      setAllBusinesses(data || [])
+    } catch (err) {
+      console.error("Failed to fetch businesses:", err)
+    }
+  }, [activeCategory])
 
   // ---- Map initialization ----
   useEffect(() => {
@@ -112,14 +128,14 @@ export default function MapContainer({
             console.warn("3D buildings layer init:", e)
           }
 
-          setViewportVersion(v => v + 1)
+          fetchBusinesses()
         })
 
         let debounce: ReturnType<typeof setTimeout> | null = null
         map.on("moveend", () => {
           if (debounce) clearTimeout(debounce)
           debounce = setTimeout(() => {
-            if (isMounted) setViewportVersion(v => v + 1)
+            if (isMounted) fetchBusinesses()
           }, 300)
         })
       } catch (err) {
@@ -141,6 +157,11 @@ export default function MapContainer({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Re-fetch when category changes
+  useEffect(() => {
+    if (mapRef.current) fetchBusinesses()
+  }, [activeCategory, fetchBusinesses])
 
   // ---- Explicit 3D Activation ----
   const activate3D = useCallback(() => {
@@ -217,12 +238,11 @@ export default function MapContainer({
   useEffect(() => {
     const map = mapRef.current
     const ml = maplibreRef.current
-    if (!map || !ml) return
+    if (!map || !ml || allBusinesses.length === 0) return
 
     markersRef.current.forEach((m) => m.remove())
     markersRef.current = []
 
-    if (!allBusinesses.length) return
     const zoom = map.getZoom()
     const { clusterer } = createClusterer(allBusinesses, zoom)
 
@@ -279,7 +299,7 @@ export default function MapContainer({
         renderBusinessMarker(map, ml, biz, zoom, markersRef.current, onMarkerClick, setSelectedBusiness, selectedBusiness?.id)
       }
     })
-  }, [allBusinesses, viewportVersion, selectedBusiness, onMarkerClick])
+  }, [allBusinesses, selectedBusiness, onMarkerClick])
 
   // Expose controls globally
   const resetToKatraj = useCallback(() => {
