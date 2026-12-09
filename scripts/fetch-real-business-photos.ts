@@ -1,6 +1,6 @@
 import fs from "fs"
 import path from "path"
-import puppeteer from "puppeteer-core"
+import puppeteer, { Browser, Page } from "puppeteer-core"
 
 function loadEnvLocal() {
   const envPath = path.join(process.cwd(), ".env.local")
@@ -47,6 +47,15 @@ async function syncToSupabase(slug: string, logoUrl: string, photos: string[]) {
   })
 }
 
+async function createFreshPage(browser: Browser): Promise<Page> {
+  const page = await browser.newPage()
+  await page.setViewport({ width: 1280, height: 800 })
+  await page.setUserAgent(
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+  )
+  return page
+}
+
 async function run() {
   const args = process.argv.slice(2)
   const limitArg = args.find((a) => a.startsWith("--limit="))
@@ -68,15 +77,15 @@ async function run() {
   const browser = await puppeteer.launch({
     executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    args: [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu",
+    ],
   })
 
-  const page = await browser.newPage()
-  await page.setViewport({ width: 1280, height: 800 })
-  await page.setUserAgent(
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-  )
-
+  let page = await createFreshPage(browser)
   let updated = 0
   const batch = targets.slice(0, limit)
 
@@ -85,8 +94,14 @@ async function run() {
     const query = encodeURIComponent(`${biz.name} ${biz.locality || "Katraj"} Pune`)
     const searchUrl = `https://www.google.com/maps/search/${query}`
 
+    // Recycle tab every 15 businesses to prevent memory bloat / detached frames
+    if (i > 0 && i % 15 === 0) {
+      await page.close().catch(() => {})
+      page = await createFreshPage(browser)
+    }
+
     try {
-      await page.goto(searchUrl, { waitUntil: "domcontentloaded", timeout: 20000 })
+      await page.goto(searchUrl, { waitUntil: "domcontentloaded", timeout: 25000 })
       await sleep(2500)
 
       const foundPhotos = await page.evaluate(() => {
@@ -115,9 +130,14 @@ async function run() {
       if ((i + 1) % 10 === 0) {
         fs.writeFileSync(DATA_FILE, JSON.stringify(businesses, null, 2), "utf-8")
       }
-      await sleep(1200)
+      await sleep(1000)
     } catch (err: any) {
-      console.log(`[${i + 1}/${batch.length}] ⚠️ ${biz.name}: ${err?.message || "timeout"}`)
+      const msg = err?.message || "timeout"
+      console.log(`[${i + 1}/${batch.length}] ⚠️ ${biz.name}: ${msg}`)
+      if (msg.includes("detached") || msg.includes("Target closed") || msg.includes("Session closed")) {
+        await page.close().catch(() => {})
+        page = await createFreshPage(browser)
+      }
     }
   }
 
