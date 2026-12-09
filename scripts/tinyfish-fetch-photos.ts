@@ -103,11 +103,6 @@ async function callTinyFish(searchQuery: string, goal: string) {
       type: "tinyfish",
       country_code: "IN",
     },
-    agent_config: {
-      mode: "strict",
-      max_steps: 25,
-      max_duration_seconds: 120,
-    },
   }
 
   const response = await fetch("https://agent.tinyfish.ai/v1/automation/run", {
